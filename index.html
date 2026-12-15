@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Karakter | Sistem Laporan Pembentukan Karakter Sekolah</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter untuk tipografi rasmi & moden -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome 6 untuk ikon akademik & UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- html2pdf.js untuk menjana fail PDF berkualiti tinggi terus daripada pelayar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Konfigurasi Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        school: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#172554',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- CSS Vanilla Khusus untuk Penggayaan A4, Animasi Halus & Cetakan -->
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .elemen-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .elemen-card:active {
+            transform: scale(0.98);
+        }
+
+        .a4-paper {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+            margin: 0 auto;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .a4-preview-wrapper {
+            transform-origin: top center;
+            transition: transform 0.2s ease;
+        }
+
+        .dropzone-active {
+            border-color: #1d4ed8 !important;
+            background-color: #eff6ff !important;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .toast-enter {
+            animation: slideInUp 0.25s ease-out forwards;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #a4-document, #a4-document * {
+                visibility: visible;
+            }
+            #a4-document {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                transform: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== BAR NAVIGASI UTAMA ==================== -->
+    <header class="bg-school-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-18 gap-3">
+                <!-- Identiti Aplikasi -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-md shrink-0 text-school-900">
+                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div class="truncate">
+                        <h1 class="font-display font-bold text-base sm:text-lg tracking-tight leading-tight truncate">
+                            e-Karakter <span class="hidden sm:inline font-normal text-blue-200">| Laporan Pembentukan Karakter</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-blue-200/80 truncate">Integrasi Google Sheet &amp; Pelaporan Rasmi PDF</p>
+                    </div>
+                </div>
+
+                <!-- Butang Tindakan Pantas -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btn-demo" title="Isi data contoh untuk ujian pantas"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-blue-100 border border-white/15 transition cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                        <span class="hidden lg:inline">Isi Contoh</span>
+                    </button>
+
+                    <button type="button" id="btn-reset" title="Kosongkan semua medan borang"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-red-500/80 text-blue-100 hover:text-white border border-white/15 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span class="hidden lg:inline">Set Semula</span>
+                    </button>
+
+                    <!-- Butang Simpan ke Google Sheet -->
+                    <button type="button" id="btn-save-sheet"
+                        class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-school-900 shadow-md transition cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span class="hidden sm:inline">Simpan Sheet</span>
+                    </button>
+
+                    <!-- Butang Muat Turun PDF -->
+                    <button type="button" id="btn-download-pdf"
+                        class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-white shadow-md shadow-emerald-900/30 transition cursor-pointer">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== TAB PENUKARAN PAPARAN (MUDAH ALIH & TABLET) ==================== -->
+    <div class="xl:hidden bg-white border-b border-slate-200 sticky top-16 z-30 no-print">
+        <div class="max-w-3xl mx-auto px-4 py-2 grid grid-cols-2 gap-2">
+            <button type="button" id="tab-form"
+                class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-school-800 text-white shadow-sm transition">
+                <i class="fa-solid fa-pen-to-square"></i> Borang Laporan
+            </button>
+            <button type="button" id="tab-preview"
+                class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                <i class="fa-solid fa-file-lines"></i> Pratonton A4
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== RUANG KERJA UTAMA (2 LAJUR PADA DESKTOP) ==================== -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- ========== PANEL KIRI: BORANG INPUT DATA (5 LAJUR) ========== -->
+            <section id="panel-form" class="xl:col-span-5 space-y-5 no-print">
+
+                <!-- KAD 1: TETAPAN IDENTITI SEKOLAH (BOLEH UBAH) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <button type="button" id="toggle-school-info" class="w-full px-5 py-3.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-left hover:bg-slate-100/70 transition cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-school-100 text-school-700 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-school"></i>
+                            </span>
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-800">Maklumat Kepala Surat Sekolah</h2>
+                                <p class="text-[11px] text-slate-500">Ubah nama sekolah, kod &amp; lencana rasmi untuk cetakan PDF</p>
+                            </div>
+                        </div>
+                        <i id="icon-school-chevron" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
+                    </button>
+
+                    <div id="school-info-body" class="p-5 space-y-4 hidden">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label for="input-school-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah</label>
+                                <input type="text" id="input-school-name" value="SEKOLAH KEBANGSAAN SERI HARMONI"
+                                    class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                            </div>
+                            <div>
+                                <label for="input-school-code" class="block text-xs font-semibold text-slate-700 mb-1">Kod Sekolah</label>
+                                <input type="text" id="input-school-code" value="KBA2045"
+                                    class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition uppercase">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="input-school-address" class="block text-xs font-semibold text-slate-700 mb-1">Alamat Ringkas / PPD</label>
+                            <input type="text" id="input-school-address" value="05250 Alor Setar, Kedah Darul Aman"
+                                class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lencana Sekolah (Pilihan)</label>
+                            <div class="flex items-center gap-3">
+                                <label for="input-school-logo" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
+                                    <i class="fa-solid fa-upload"></i> Muat Naik Lencana
+                                </label>
+                                <input type="file" id="input-school-logo" accept="image/*" class="hidden">
+                                <button type="button" id="btn-remove-logo" class="hidden text-xs text-red-600 hover:text-red-700 font-medium cursor-pointer">
+                                    <i class="fa-solid fa-trash-can mr-1"></i>Guna Lencana Lalai
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KAD 2: MAKLUMAT ASAS PELAKSANAAN -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                    <div class="flex items-center gap-2.5 pb-2 border-b border-slate-100">
+                        <span class="w-7 h-7 rounded-lg bg-blue-100 text-school-700 flex items-center justify-center text-xs font-bold">1</span>
+                        <h2 class="font-display font-bold text-slate-800 text-base">Maklumat Asas Pelaksanaan</h2>
+                    </div>
+
+                    <!-- Tarikh & Masa -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-date" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <i class="fa-regular fa-calendar text-school-600 mr-1"></i> Tarikh Pelaksanaan <span class="text-red-500">*</span>
+                            </label>
+                            <input type="date" id="input-date" required
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                        </div>
+                        <div>
+                            <label for="input-time" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <i class="fa-regular fa-clock text-school-600 mr-1"></i> Masa Pelaksanaan <span class="text-red-500">*</span>
+                            </label>
+                            <input type="time" id="input-time" required
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Pilih Kelas & Mata Pelajaran -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-class" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <i class="fa-solid fa-chalkboard-user text-school-600 mr-1"></i> Pilih Kelas <span class="text-red-500">*</span>
+                            </label>
+                            <select id="input-class"
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                                <option value="">-- Pilih Kelas --</option>
+                                <optgroup label="Tahap 1">
+                                    <option value="1 Bestari">1 Bestari</option>
+                                    <option value="1 Cemerlang">1 Cemerlang</option>
+                                    <option value="2 Bestari">2 Bestari</option>
+                                    <option value="2 Cemerlang">2 Cemerlang</option>
+                                    <option value="3 Bestari">3 Bestari</option>
+                                    <option value="3 Cemerlang">3 Cemerlang</option>
+                                </optgroup>
+                                <optgroup label="Tahap 2">
+                                    <option value="4 Bestari">4 Bestari</option>
+                                    <option value="4 Cemerlang">4 Cemerlang</option>
+                                    <option value="5 Bestari">5 Bestari</option>
+                                    <option value="5 Cemerlang">5 Cemerlang</option>
+                                    <option value="6 Bestari">6 Bestari</option>
+                                    <option value="6 Cemerlang">6 Cemerlang</option>
+                                </optgroup>
+                                <option value="LAIN_LAIN">+ Lain-lain (Taip Manual)</option>
+                            </select>
+                            <input type="text" id="input-class-custom" placeholder="Masukkan nama kelas (cth: 4 Ibnu Sina)"
+                                class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-blue-300 bg-blue-50/40 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none">
+                        </div>
+
+                        <div>
+                            <label for="input-subject" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <i class="fa-solid fa-book-open text-school-600 mr-1"></i> Mata Pelajaran <span class="text-red-500">*</span>
+                            </label>
+                            <select id="input-subject"
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                                <option value="">-- Pilih Mata Pelajaran --</option>
+                                <option value="Bahasa Melayu">Bahasa Melayu</option>
+                                <option value="Bahasa Inggeris">Bahasa Inggeris</option>
+                                <option value="Matematik">Matematik</option>
+                                <option value="Sains">Sains</option>
+                                <option value="Pendidikan Islam">Pendidikan Islam</option>
+                                <option value="Pendidikan Moral">Pendidikan Moral</option>
+                                <option value="Sejarah">Sejarah</option>
+                                <option value="Reka Bentuk & Teknologi (RBT)">Reka Bentuk &amp; Teknologi (RBT)</option>
+                                <option value="Pendidikan Jasmani & Kesihatan">Pendidikan Jasmani &amp; Kesihatan</option>
+                                <option value="Pendidikan Seni Visual">Pendidikan Seni Visual</option>
+                                <option value="Pendidikan Muzik">Pendidikan Muzik</option>
+                                <option value="Perhimpunan / Program HEM">Perhimpunan / Program HEM</option>
+                                <option value="LAIN_LAIN">+ Lain-lain (Taip Manual)</option>
+                            </select>
+                            <input type="text" id="input-subject-custom" placeholder="Masukkan mata pelajaran / program"
+                                class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-blue-300 bg-blue-50/40 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Pilih Guru -->
+                    <div>
+                        <label for="input-teacher" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-user-tie text-school-600 mr-1"></i> Guru Bertanggungjawab <span class="text-red-500">*</span>
+                        </label>
+                        <select id="input-teacher"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                            <option value="">-- Pilih Nama Guru --</option>
+                            <option value="Cikgu Ahmad Faizal bin Abdullah">Cikgu Ahmad Faizal bin Abdullah</option>
+                            <option value="Puan Siti Nurhaliza binti Ismail">Puan Siti Nurhaliza binti Ismail</option>
+                            <option value="Encik Muhammad Hafiz bin Rahman">Encik Muhammad Hafiz bin Rahman</option>
+                            <option value="Puan Noraini binti Hassan">Puan Noraini binti Hassan</option>
+                            <option value="Cikgu Kavitha a/p Subramaniam">Cikgu Kavitha a/p Subramaniam</option>
+                            <option value="Cikgu Tan Wei Ming">Cikgu Tan Wei Ming</option>
+                            <option value="Ustaz Mohd Ridzuan bin Salleh">Ustaz Mohd Ridzuan bin Salleh</option>
+                            <option value="LAIN_LAIN">+ Lain-lain (Taip Nama Guru)</option>
+                        </select>
+                        <input type="text" id="input-teacher-custom" placeholder="Taip nama penuh guru"
+                            class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-blue-300 bg-blue-50/40 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none">
+                    </div>
+                </div>
+
+                <!-- KAD 3: ELEMEN TERAS PEMBENTUKAN KARAKTER -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">2</span>
+                            <div>
+                                <h2 class="font-display font-bold text-slate-800 text-base">Elemen Teras Karakter</h2>
+                                <p class="text-[11px] text-slate-500">Pilih satu atau lebih elemen yang diterapkan</p>
+                            </div>
+                        </div>
+                        <span id="elemen-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">0 Dipilih</span>
+                    </div>
+
+                    <div id="elemen-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Dijana melalui JavaScript -->
+                    </div>
+                </div>
+
+                <!-- KAD 4: CATATAN AKTIVITI -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                    <div class="flex items-center gap-2.5 pb-2 border-b border-slate-100">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">3</span>
+                        <h2 class="font-display font-bold text-slate-800 text-base">Catatan &amp; Pelaksanaan Aktiviti</h2>
+                    </div>
+
+                    <div>
+                        <label for="input-title" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Tajuk Aktiviti / Program (Pilihan)
+                        </label>
+                        <input type="text" id="input-title" placeholder="Contoh: Bengkel Kerjasama Kumpulan & Projek Mini Kelas"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="input-notes" class="block text-xs font-semibold text-slate-700">
+                                Catatan Aktiviti &amp; Impak Murid <span class="text-red-500">*</span>
+                            </label>
+                            <span id="notes-char-count" class="text-[11px] text-slate-400 font-medium">0 aksara</span>
+                        </div>
+                        <textarea id="input-notes" rows="5" placeholder="Nyatakan secara ringkas perjalanan aktiviti, penglibatan murid, serta impak penerapan elemen karakter..."
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition resize-y leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <!-- KAD 5: LAMPIRAN GAMBAR DOKUMENTASI -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold">4</span>
+                            <div>
+                                <h2 class="font-display font-bold text-slate-800 text-base">Lampiran Gambar</h2>
+                                <p class="text-[11px] text-slate-500">Maksimum 4 keping gambar (juga disimpan ke Google Drive)</p>
+                            </div>
+                        </div>
+                        <span id="photo-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">0 / 4</span>
+                    </div>
+
+                    <div id="photo-dropzone"
+                        class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-school-600 hover:bg-school-50/40 transition cursor-pointer">
+                        <input type="file" id="input-photos" accept="image/*" multiple class="hidden">
+                        <div class="w-12 h-12 rounded-full bg-school-50 text-school-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                            <i class="fa-regular fa-images"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Klik untuk pilih gambar atau seret ke sini</p>
+                        <p class="text-xs text-slate-500 mt-1">Menyokong format JPG, PNG atau WEBP (Disyorkan orientasi melintang)</p>
+                    </div>
+
+                    <div id="photo-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 hidden">
+                        <!-- Dijana oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Butang Tindakan Utama di Bawah Borang -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 pb-6 xl:pb-2">
+                    <button type="button" id="btn-save-sheet-bottom"
+                        class="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-school-900 font-bold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                        <span>Simpan ke Google Sheet</span>
+                    </button>
+
+                    <button type="button" id="btn-download-pdf-bottom"
+                        class="w-full py-3.5 px-5 rounded-xl bg-school-800 hover:bg-school-900 text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-file-arrow-down text-base"></i>
+                        <span>Muat Turun PDF</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========== PANEL KANAN: PRATONTON DOKUMEN A4 LANGSUNG (7 LAJUR) ========== -->
+            <section id="panel-preview" class="hidden xl:block xl:col-span-7 xl:sticky xl:top-22">
+                <!-- Bar Kawalan Pratonton -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 no-print">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-700">Pratonton Langsung Format A4</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-medium">210mm × 297mm</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-print"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Cetak
+                        </button>
+                        <button type="button" id="btn-save-sheet-preview"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-school-900 shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-table"></i> Simpan Sheet
+                        </button>
+                        <button type="button" id="btn-download-pdf-preview"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-download"></i> Muat Turun PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bekas Pemegang Kertas A4 (Skala Automatik) -->
+                <div id="preview-viewport" class="bg-slate-200/75 rounded-2xl p-4 sm:p-6 border border-slate-300/70 overflow-hidden flex justify-center">
+                    <div id="a4-scale-container" class="a4-preview-wrapper">
+
+                        <!-- ==================== DOKUMEN RASMI A4 (SASARAN PDF) ==================== -->
+                        <div id="a4-document" class="a4-paper text-slate-900 px-[16mm] py-[14mm] flex flex-col justify-between">
+                            <div>
+                                <!-- KEPALA SURAT RASMI SEKOLAH -->
+                                <div class="flex items-center gap-4 pb-3.5 border-b-2 border-school-900">
+                                    <div id="doc-logo-container" class="w-16 h-16 shrink-0 flex items-center justify-center">
+                                        <svg id="doc-default-crest" viewBox="0 0 100 110" class="w-16 h-16">
+                                            <path d="M50 5 L92 20 V55 C92 80 73 97 50 105 C27 97 8 80 8 55 V20 Z" fill="#1e3a8a" stroke="#f59e0b" stroke-width="4"/>
+                                            <path d="M50 14 L84 26 V54 C84 74 68 88 50 95 C32 88 16 74 16 54 V26 Z" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.4"/>
+                                            <circle cx="50" cy="44" r="16" fill="#f59e0b"/>
+                                            <path d="M40 44 L47 51 L61 37" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <text x="50" y="78" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800">ILMU</text>
+                                        </svg>
+                                        <img id="doc-custom-logo" src="" alt="Lencana Sekolah" class="hidden w-16 h-16 object-contain">
+                                    </div>
+
+                                    <div class="flex-1 text-center pr-4">
+                                        <p class="text-[10px] font-bold tracking-[0.18em] text-school-800 uppercase">Kementerian Pendidikan Malaysia</p>
+                                        <h2 id="doc-school-name" class="font-display font-extrabold text-[17px] text-slate-900 tracking-tight uppercase mt-0.5">
+                                            SEKOLAH KEBANGSAAN SERI HARMONI
+                                        </h2>
+                                        <p class="text-[11px] text-slate-600 mt-0.5">
+                                            <span id="doc-school-address">05250 Alor Setar, Kedah Darul Aman</span>
+                                            <span class="mx-1.5 text-slate-400">•</span>
+                                            Kod Sekolah: <strong id="doc-school-code" class="text-slate-800">KBA2045</strong>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- TAJUK LAPORAN -->
+                                <div class="mt-4 mb-4 bg-school-900 text-white py-2 px-4 rounded-lg text-center">
+                                    <h1 class="font-display font-bold text-[13.5px] tracking-wide uppercase">
+                                        LAPORAN PELAKSANAAN PEMBENTUKAN KARAKTER MURID
+                                    </h1>
+                                </div>
+
+                                <!-- JADUAL MAKLUMAT ASAS -->
+                                <div class="border border-slate-300 rounded-lg overflow-hidden mb-4">
+                                    <table class="w-full text-[11.5px] border-collapse">
+                                        <tbody>
+                                            <tr class="border-b border-slate-200">
+                                                <td class="bg-slate-50 font-semibold text-slate-700 px-3 py-2 w-[22%] border-r border-slate-200">Tarikh</td>
+                                                <td id="doc-date" class="px-3 py-2 w-[28%] font-medium text-slate-900 border-r border-slate-200">-</td>
+                                                <td class="bg-slate-50 font-semibold text-slate-700 px-3 py-2 w-[18%] border-r border-slate-200">Masa</td>
+                                                <td id="doc-time" class="px-3 py-2 w-[32%] font-medium text-slate-900">-</td>
+                                            </tr>
+                                            <tr class="border-b border-slate-200">
+                                                <td class="bg-slate-50 font-semibold text-slate-700 px-3 py-2 border-r border-slate-200">Kelas</td>
+                                                <td id="doc-class" class="px-3 py-2 font-medium text-slate-900 border-r border-slate-200">-</td>
+                                                <td class="bg-slate-50 font-semibold text-slate-700 px-3 py-2 border-r border-slate-200">Mata Pelajaran</td>
+                                                <td id="doc-subject" class="px-3 py-2 font-medium text-slate-900">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="bg-slate-50 font-semibold text-slate-700 px-3 py-2 border-r border-slate-200">Guru Pelaksana</td>
+                                                <td id="doc-teacher" colspan="3" class="px-3 py-2 font-semibold text-slate-900">-</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- SEKSYEN ELEMEN TERAS -->
+                                <div class="mb-4">
+                                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-school-800 mb-2 flex items-center gap-1.5">
+                                        <span class="w-1.5 h-3.5 bg-amber-500 rounded-sm inline-block"></span>
+                                        Elemen Teras Pembentukan Karakter Yang Diterapkan
+                                    </h3>
+                                    <div id="doc-elemen-list" class="grid grid-cols-5 gap-2"></div>
+                                </div>
+
+                                <!-- SEKSYEN CATATAN AKTIVITI -->
+                                <div class="mb-4">
+                                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-school-800 mb-2 flex items-center gap-1.5">
+                                        <span class="w-1.5 h-3.5 bg-school-700 rounded-sm inline-block"></span>
+                                        Catatan Pelaksanaan &amp; Impak Aktiviti
+                                    </h3>
+                                    <div class="border border-slate-300 rounded-lg p-3.5 bg-slate-50/40 min-h-[88px]">
+                                        <p id="doc-title" class="hidden font-bold text-[12px] text-school-900 mb-1.5 pb-1 border-b border-slate-200"></p>
+                                        <p id="doc-notes" class="text-[11.5px] text-slate-700 leading-relaxed whitespace-pre-line italic text-slate-400">
+                                            Tiada catatan aktiviti dimasukkan lagi. Sila lengkapkan ruangan catatan di sebelah kiri.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- SEKSYEN LAMPIRAN GAMBAR -->
+                                <div class="mb-4">
+                                    <h3 class="text-[11px] font-bold uppercase tracking-wider text-school-800 mb-2 flex items-center gap-1.5">
+                                        <span class="w-1.5 h-3.5 bg-emerald-600 rounded-sm inline-block"></span>
+                                        Lampiran Gambar Dokumentasi
+                                    </h3>
+                                    <div id="doc-photo-grid" class="grid grid-cols-2 gap-3">
+                                        <div class="col-span-2 border border-dashed border-slate-300 rounded-lg py-7 text-center text-slate-400 text-[11px]">
+                                            <i class="fa-regular fa-image text-xl mb-1 block text-slate-300"></i>
+                                            Ruangan gambar dokumentasi akan dipaparkan di sini selepas gambar dimuat naik.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- RUANGAN PENGESAHAN & TANDATANGAN -->
+                            <div class="pt-4 mt-2 border-t border-slate-200">
+                                <div class="grid grid-cols-2 gap-10 text-[11px]">
+                                    <div>
+                                        <p class="text-slate-600 mb-10">Disediakan oleh,</p>
+                                        <div class="border-b border-slate-400 w-4/5 mb-1.5"></div>
+                                        <p id="doc-sign-teacher" class="font-bold text-slate-900 uppercase">NAMA GURU PELAKSANA</p>
+                                        <p class="text-slate-500 text-[10px]">Guru Bertanggungjawab</p>
+                                        <p class="text-slate-500 text-[10px] mt-0.5">Tarikh: <span id="doc-sign-date">-</span></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-slate-600 mb-10">Disemak &amp; Disahkan oleh,</p>
+                                        <div class="border-b border-slate-400 w-4/5 mb-1.5"></div>
+                                        <p class="font-bold text-slate-900 uppercase">GURU BESAR / PENOLONG KANAN HEM</p>
+                                        <p id="doc-sign-school" class="text-slate-500 text-[10px] uppercase">SEKOLAH KEBANGSAAN SERI HARMONI</p>
+                                        <p class="text-slate-500 text-[10px] mt-0.5">Cop Rasmi Sekolah:</p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 pt-2 border-t border-slate-100 flex items-center justify-between text-[9px] text-slate-400">
+                                    <span>Dijana melalui Sistem e-Karakter Sekolah</span>
+                                    <span id="doc-generated-id">Ruj: KARAKTER/2026</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ==================== TAMAT DOKUMEN A4 ==================== -->
+
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL PENGESAHAN SET SEMULA ==================== -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-center text-slate-900">Set Semula Borang?</h3>
+            <p class="text-sm text-slate-500 text-center mt-1.5">
+                Semua maklumat, elemen teras, dan lampiran gambar yang dimasukkan akan dikosongkan.
+            </p>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button type="button" id="btn-cancel-reset"
+                    class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="btn-confirm-reset"
+                    class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition cursor-pointer">
+                    Ya, Kosongkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY PEMPROSESAN (PDF & GOOGLE SHEET) ==================== -->
+    <div id="loading-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl px-8 py-6 flex flex-col items-center gap-3 max-w-xs w-full text-center">
+            <div class="w-10 h-10 border-4 border-school-100 border-t-school-700 rounded-full animate-spin"></div>
+            <p id="loading-title" class="font-display font-bold text-slate-800 text-sm">Sedang Memproses...</p>
+            <p id="loading-desc" class="text-xs text-slate-500">Sila tunggu sebentar.</p>
+        </div>
+    </div>
+
+    <!-- ==================== BEKAS NOTIFIKASI TOAST ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <!-- ==================== LOGIK JAVASCRIPT UTAMA ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /**
+             * ======================================================================
+             * KONFIGURASI GOOGLE APPS SCRIPT (HARDCODED URL)
+             * Gantikan teks di bawah dengan URL Web App yang anda salin selepas Deploy.
+             * Contoh: "https://script.google.com/macros/s/AKfycbx.../exec"
+             * ======================================================================
+             */
+            const APPS_SCRIPT_URL = "MASUKKAN_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI";
+
+            /**
+             * Konfigurasi 5 Elemen Teras Pembentukan Karakter
+             */
+            const CORE_ELEMENTS = [
+                {
+                    id: 'penyayang',
+                    label: 'Penyayang',
+                    desc: 'Empati, hormat & prihatin',
+                    icon: 'fa-heart',
+                    colorClass: 'text-rose-600 bg-rose-50 border-rose-200',
+                    activeClass: 'border-rose-500 bg-rose-50/90 ring-2 ring-rose-500/20',
+                    badgeBg: 'bg-rose-50 border-rose-300 text-rose-800'
+                },
+                {
+                    id: 'berdaya-tahan',
+                    label: 'Berdaya Tahan',
+                    desc: 'Cekal, tabah & bersemangat',
+                    icon: 'fa-shield-halved',
+                    colorClass: 'text-amber-600 bg-amber-50 border-amber-200',
+                    activeClass: 'border-amber-500 bg-amber-50/90 ring-2 ring-amber-500/20',
+                    badgeBg: 'bg-amber-50 border-amber-300 text-amber-800'
+                },
+                {
+                    id: 'berupaya',
+                    label: 'Berupaya',
+                    desc: 'Berdikari, kreatif & inovatif',
+                    icon: 'fa-lightbulb',
+                    colorClass: 'text-sky-600 bg-sky-50 border-sky-200',
+                    activeClass: 'border-sky-500 bg-sky-50/90 ring-2 ring-sky-500/20',
+                    badgeBg: 'bg-sky-50 border-sky-300 text-sky-800'
+                },
+                {
+                    id: 'memimpin',
+                    label: 'Memimpin',
+                    desc: 'Berwibawa & bertanggungjawab',
+                    icon: 'fa-compass',
+                    colorClass: 'text-indigo-600 bg-indigo-50 border-indigo-200',
+                    activeClass: 'border-indigo-500 bg-indigo-50/90 ring-2 ring-indigo-500/20',
+                    badgeBg: 'bg-indigo-50 border-indigo-300 text-indigo-800'
+                },
+                {
+                    id: 'warganegara-aktif',
+                    label: 'Warganegara Aktif',
+                    desc: 'Patriotik & prihatin komuniti',
+                    icon: 'fa-earth-asia',
+                    colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-200',
+                    activeClass: 'border-emerald-500 bg-emerald-50/90 ring-2 ring-emerald-500/20',
+                    badgeBg: 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                }
+            ];
+
+            /**
+             * State Utama Aplikasi
+             */
+            const state = {
+                selectedElements: new Set(),
+                photos: [],
+                customLogoUrl: null
+            };
+
+            const MAX_PHOTOS = 4;
+
+            // Rujukan Elemen DOM
+            const els = {
+                toggleSchoolBtn: document.getElementById('toggle-school-info'),
+                schoolInfoBody: document.getElementById('school-info-body'),
+                schoolChevron: document.getElementById('icon-school-chevron'),
+                inputSchoolName: document.getElementById('input-school-name'),
+                inputSchoolCode: document.getElementById('input-school-code'),
+                inputSchoolAddress: document.getElementById('input-school-address'),
+                inputSchoolLogo: document.getElementById('input-school-logo'),
+                btnRemoveLogo: document.getElementById('btn-remove-logo'),
+
+                inputDate: document.getElementById('input-date'),
+                inputTime: document.getElementById('input-time'),
+                inputClass: document.getElementById('input-class'),
+                inputClassCustom: document.getElementById('input-class-custom'),
+                inputSubject: document.getElementById('input-subject'),
+                inputSubjectCustom: document.getElementById('input-subject-custom'),
+                inputTeacher: document.getElementById('input-teacher'),
+                inputTeacherCustom: document.getElementById('input-teacher-custom'),
+                inputTitle: document.getElementById('input-title'),
+                inputNotes: document.getElementById('input-notes'),
+                notesCharCount: document.getElementById('notes-char-count'),
+
+                elemenGrid: document.getElementById('elemen-grid'),
+                elemenCountBadge: document.getElementById('elemen-count-badge'),
+                photoDropzone: document.getElementById('photo-dropzone'),
+                inputPhotos: document.getElementById('input-photos'),
+                photoList: document.getElementById('photo-list'),
+                photoCountBadge: document.getElementById('photo-count-badge'),
+
+                docSchoolName: document.getElementById('doc-school-name'),
+                docSchoolCode: document.getElementById('doc-school-code'),
+                docSchoolAddress: document.getElementById('doc-school-address'),
+                docDefaultCrest: document.getElementById('doc-default-crest'),
+                docCustomLogo: document.getElementById('doc-custom-logo'),
+                docDate: document.getElementById('doc-date'),
+                docTime: document.getElementById('doc-time'),
+                docClass: document.getElementById('doc-class'),
+                docSubject: document.getElementById('doc-subject'),
+                docTeacher: document.getElementById('doc-teacher'),
+                docElemenList: document.getElementById('doc-elemen-list'),
+                docTitle: document.getElementById('doc-title'),
+                docNotes: document.getElementById('doc-notes'),
+                docPhotoGrid: document.getElementById('doc-photo-grid'),
+                docSignTeacher: document.getElementById('doc-sign-teacher'),
+                docSignDate: document.getElementById('doc-sign-date'),
+                docSignSchool: document.getElementById('doc-sign-school'),
+                docGeneratedId: document.getElementById('doc-generated-id'),
+
+                panelForm: document.getElementById('panel-form'),
+                panelPreview: document.getElementById('panel-preview'),
+                tabForm: document.getElementById('tab-form'),
+                tabPreview: document.getElementById('tab-preview'),
+                previewViewport: document.getElementById('preview-viewport'),
+                a4ScaleContainer: document.getElementById('a4-scale-container'),
+                a4Document: document.getElementById('a4-document'),
+
+                btnDemo: document.getElementById('btn-demo'),
+                btnReset: document.getElementById('btn-reset'),
+                btnPrint: document.getElementById('btn-print'),
+                btnSaveSheetList: [
+                    document.getElementById('btn-save-sheet'),
+                    document.getElementById('btn-save-sheet-bottom'),
+                    document.getElementById('btn-save-sheet-preview')
+                ],
+                btnDownloadList: [
+                    document.getElementById('btn-download-pdf'),
+                    document.getElementById('btn-download-pdf-bottom'),
+                    document.getElementById('btn-download-pdf-preview')
+                ],
+                resetModal: document.getElementById('reset-modal'),
+                btnCancelReset: document.getElementById('btn-cancel-reset'),
+                btnConfirmReset: document.getElementById('btn-confirm-reset'),
+                loadingOverlay: document.getElementById('loading-overlay'),
+                loadingTitle: document.getElementById('loading-title'),
+                loadingDesc: document.getElementById('loading-desc'),
+                toastContainer: document.getElementById('toast-container')
+            };
+
+            /* ==================== FUNGSI BANTUAN ==================== */
+
+            function showLoading(title, desc) {
+                els.loadingTitle.textContent = title;
+                els.loadingDesc.textContent = desc;
+                els.loadingOverlay.classList.remove('hidden');
+                els.loadingOverlay.classList.add('flex');
+            }
+
+            function hideLoading() {
+                els.loadingOverlay.classList.add('hidden');
+                els.loadingOverlay.classList.remove('flex');
+            }
+
+            function showToast(message, type = 'info') {
+                const colors = {
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-red-600 text-white',
+                    warning: 'bg-amber-500 text-white',
+                    info: 'bg-school-800 text-white'
+                };
+                const icons = {
+                    success: 'fa-circle-check',
+                    error: 'fa-circle-exclamation',
+                    warning: 'fa-triangle-exclamation',
+                    info: 'fa-circle-info'
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+                toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+
+                els.toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 4000);
+            }
+
+            function formatMalayDate(dateStr) {
+                if (!dateStr) return '-';
+                const months = [
+                    'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+                    'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+                ];
+                const days = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+                const parts = dateStr.split('-');
+                if (parts.length !== 3) return dateStr;
+                const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                if (isNaN(d.getTime())) return dateStr;
+                return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} (${days[d.getDay()]})`;
+            }
+
+            function formatMalayTime(timeStr) {
+                if (!timeStr) return '-';
+                const [hStr, mStr] = timeStr.split(':');
+                let h = parseInt(hStr, 10);
+                if (isNaN(h)) return timeStr;
+
+                let period = 'Pagi';
+                if (h >= 12 && h < 14) period = 'Tengah Hari';
+                else if (h >= 14 && h < 19) period = 'Petang';
+                else if (h >= 19 || h < 5) period = 'Malam';
+
+                const displayHour = h % 12 === 0 ? 12 : h % 12;
+                return `${String(displayHour).padStart(2, '0')}:${mStr} ${period}`;
+            }
+
+            function getFieldValue(selectEl, customEl) {
+                return selectEl.value === 'LAIN_LAIN' ? customEl.value.trim() : selectEl.value.trim();
+            }
+
+            /**
+             * Mengesahkan medan wajib dan memulangkan objek data lengkap
+             */
+            function validateAndCollectData() {
+                const kelas = getFieldValue(els.inputClass, els.inputClassCustom);
+                const subject = getFieldValue(els.inputSubject, els.inputSubjectCustom);
+                const teacher = getFieldValue(els.inputTeacher, els.inputTeacherCustom);
+                const notes = els.inputNotes.value.trim();
+
+                if (!els.inputDate.value || !kelas || !subject || !teacher) {
+                    showToast('Sila lengkapkan Tarikh, Kelas, Mata Pelajaran, dan Nama Guru terlebih dahulu.', 'warning');
+                    return null;
+                }
+                if (state.selectedElements.size === 0) {
+                    showToast('Sila pilih sekurang-kurangnya satu Elemen Teras Karakter.', 'warning');
+                    return null;
+                }
+                if (!notes) {
+                    showToast('Sila masukkan Catatan Aktiviti terlebih dahulu.', 'warning');
+                    return null;
+                }
+
+                // Dapatkan label penuh elemen teras yang dipilih
+                const selectedLabels = CORE_ELEMENTS
+                    .filter(item => state.selectedElements.has(item.id))
+                    .map(item => item.label);
+
+                return {
+                    schoolName: els.inputSchoolName.value.trim() || 'SEKOLAH',
+                    schoolCode: els.inputSchoolCode.value.trim() || '-',
+                    date: els.inputDate.value,
+                    dateFormatted: formatMalayDate(els.inputDate.value),
+                    time: els.inputTime.value,
+                    timeFormatted: formatMalayTime(els.inputTime.value),
+                    kelas: kelas,
+                    subject: subject,
+                    teacher: teacher,
+                    elements: selectedLabels,
+                    title: els.inputTitle.value.trim(),
+                    notes: notes,
+                    photos: state.photos.map(p => ({
+                        dataUrl: p.dataUrl,
+                        caption: p.caption
+                    }))
+                };
+            }
+
+            /* ==================== INTEGRASI GOOGLE SHEET (APPS SCRIPT) ==================== */
+
+            async function saveToGoogleSheet() {
+                // Semak sama ada pengguna sudah menukar URL hardcoded
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('MASUKKAN_URL_WEB_APP')) {
+                    showToast('Sila masukkan URL Web App Google Apps Script anda pada pemboleh ubah APPS_SCRIPT_URL dalam kod HTML.', 'error');
+                    return;
+                }
+
+                const payload = validateAndCollectData();
+                if (!payload) return;
+
+                showLoading(
+                    'Menyimpan ke Google Sheet...',
+                    payload.photos.length > 0
+                        ? 'Menghantar data laporan dan memuat naik lampiran gambar ke Google Drive.'
+                        : 'Menghantar data laporan ke Google Sheet secara langsung.'
+                );
+
+                try {
+                    // Menggunakan text/plain bagi mengelakkan ralat CORS preflight oleh pelayar
+                    const response = await fetch(APPS_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        // Kemas kini ID Rujukan pada pratonton A4 supaya sepadan dengan Google Sheet
+                        if (result.idRujukan) {
+                            els.docGeneratedId.textContent = `Ruj: ${result.idRujukan}`;
+                        }
+                        showToast(`Berjaya disimpan ke Google Sheet! (ID: ${result.idRujukan})`, 'success');
+                    } else {
+                        throw new Error(result.message || 'Gagal menyimpan data.');
+                    }
+                } catch (err) {
+                    console.error('Ralat Google Sheet:', err);
+                    showToast('Gagal menghantar ke Google Sheet. Pastikan URL Web App tepat & akses ditetapkan kepada "Anyone".', 'error');
+                } finally {
+                    hideLoading();
+                }
+            }
+
+            /* ==================== PENJANAAN UI ELEMEN TERAS ==================== */
+
+            function renderElemenSelector() {
+                els.elemenGrid.innerHTML = '';
+                CORE_ELEMENTS.forEach((item, index) => {
+                    const isSelected = state.selectedElements.has(item.id);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const spanClass = index === 4 ? 'sm:col-span-2' : '';
+                    btn.className = `elemen-card ${spanClass} flex items-center gap-3 p-3 rounded-xl border text-left cursor-pointer ${
+                        isSelected
+                            ? item.activeClass
+                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                    }`;
+
+                    btn.innerHTML = `
+                        <div class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${item.colorClass}">
+                            <i class="fa-solid ${item.icon} text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">${item.label}</p>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5">${item.desc}</p>
+                        </div>
+                        <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                            isSelected ? 'bg-school-700 border-school-700 text-white' : 'border-slate-300 bg-white'
+                        }">
+                            ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                        </div>
+                    `;
+
+                    btn.addEventListener('click', () => {
+                        if (state.selectedElements.has(item.id)) {
+                            state.selectedElements.delete(item.id);
+                        } else {
+                            state.selectedElements.add(item.id);
+                        }
+                        renderElemenSelector();
+                        updatePreview();
+                    });
+
+                    els.elemenGrid.appendChild(btn);
+                });
+
+                const count = state.selectedElements.size;
+                els.elemenCountBadge.textContent = `${count} Dipilih`;
+                els.elemenCountBadge.className = count > 0
+                    ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-school-100 text-school-800'
+                    : 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+            }
+
+            /* ==================== PENGURUSAN LAMPIRAN GAMBAR ==================== */
+
+            function handlePhotoFiles(files) {
+                const fileArray = Array.from(files);
+                if (!fileArray.length) return;
+
+                const remainingSlots = MAX_PHOTOS - state.photos.length;
+                if (remainingSlots <= 0) {
+                    showToast(`Maksimum ${MAX_PHOTOS} keping gambar dibenarkan.`, 'warning');
+                    return;
+                }
+
+                const toProcess = fileArray.slice(0, remainingSlots);
+                if (fileArray.length > remainingSlots) {
+                    showToast(`Hanya ${remainingSlots} gambar pertama ditambah (had maksimum ${MAX_PHOTOS} gambar).`, 'warning');
+                }
+
+                toProcess.forEach((file) => {
+                    if (!file.type.startsWith('image/')) {
+                        showToast(`Fail "${file.name}" bukan imej yang sah.`, 'error');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        compressImage(e.target.result, 1000, 0.8, (compressedDataUrl) => {
+                            state.photos.push({
+                                id: Date.now() + Math.random().toString(36).slice(2, 7),
+                                dataUrl: compressedDataUrl,
+                                caption: ''
+                            });
+                            renderPhotoList();
+                            updatePreview();
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function compressImage(dataUrl, maxWidth, quality, callback) {
+                const img = new Image();
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => callback(dataUrl);
+                img.src = dataUrl;
+            }
+
+            function renderPhotoList() {
+                els.photoCountBadge.textContent = `${state.photos.length} / ${MAX_PHOTOS}`;
+
+                if (state.photos.length === 0) {
+                    els.photoList.classList.add('hidden');
+                    els.photoList.innerHTML = '';
+                    return;
+                }
+
+                els.photoList.classList.remove('hidden');
+                els.photoList.innerHTML = '';
+
+                state.photos.forEach((photo, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex flex-col';
+                    card.innerHTML = `
+                        <div class="relative h-32 bg-slate-200 overflow-hidden group">
+                            <img src="${photo.dataUrl}" alt="Lampiran ${idx + 1}" class="w-full h-full object-cover">
+                            <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                                Gambar ${idx + 1}
+                            </span>
+                            <button type="button" data-remove-id="${photo.id}" title="Padam gambar"
+                                class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-red-600/90 hover:bg-red-700 text-white flex items-center justify-center text-xs shadow transition cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                        <div class="p-2.5">
+                            <input type="text" data-caption-id="${photo.id}" value="${photo.caption.replace(/"/g, '&quot;')}"
+                                placeholder="Tambah kapsyen ringkas (pilihan)..."
+                                class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:border-school-600 outline-none">
+                        </div>
+                    `;
+
+                    card.querySelector('[data-remove-id]').addEventListener('click', () => {
+                        state.photos = state.photos.filter(p => p.id !== photo.id);
+                        renderPhotoList();
+                        updatePreview();
+                    });
+
+                    card.querySelector('[data-caption-id]').addEventListener('input', (e) => {
+                        const target = state.photos.find(p => p.id === photo.id);
+                        if (target) {
+                            target.caption = e.target.value;
+                            updatePreview();
+                        }
+                    });
+
+                    els.photoList.appendChild(card);
+                });
+            }
+
+            /* ==================== KEMAS KINI PRATONTON DOKUMEN A4 ==================== */
+
+            function updatePreview() {
+                const schoolName = els.inputSchoolName.value.trim() || 'NAMA SEKOLAH';
+                els.docSchoolName.textContent = schoolName;
+                els.docSignSchool.textContent = schoolName;
+                els.docSchoolCode.textContent = els.inputSchoolCode.value.trim() || '-';
+                els.docSchoolAddress.textContent = els.inputSchoolAddress.value.trim() || '-';
+
+                const formattedDate = formatMalayDate(els.inputDate.value);
+                els.docDate.textContent = formattedDate;
+                els.docSignDate.textContent = formattedDate;
+                els.docTime.textContent = formatMalayTime(els.inputTime.value);
+
+                const kelas = getFieldValue(els.inputClass, els.inputClassCustom);
+                const subject = getFieldValue(els.inputSubject, els.inputSubjectCustom);
+                const teacher = getFieldValue(els.inputTeacher, els.inputTeacherCustom);
+
+                els.docClass.textContent = kelas || '-';
+                els.docSubject.textContent = subject || '-';
+                els.docTeacher.textContent = teacher || '-';
+                els.docSignTeacher.textContent = teacher || 'NAMA GURU PELAKSANA';
+
+                const year = els.inputDate.value ? els.inputDate.value.split('-')[0] : new Date().getFullYear();
+                const refClass = kelas ? kelas.replace(/\s+/g, '').toUpperCase() : 'UMUM';
+                els.docGeneratedId.textContent = `Ruj: KARAKTER/${year}/${refClass}`;
+
+                els.docElemenList.innerHTML = '';
+                CORE_ELEMENTS.forEach(item => {
+                    const active = state.selectedElements.has(item.id);
+                    const pill = document.createElement('div');
+                    pill.className = `rounded-lg border px-2 py-2 text-center flex flex-col items-center justify-center gap-1 ${
+                        active
+                            ? item.badgeBg + ' font-bold shadow-xs'
+                            : 'bg-slate-50 border-slate-200 text-slate-400 opacity-65'
+                    }`;
+                    pill.innerHTML = `
+                        <div class="flex items-center justify-center gap-1">
+                            <i class="fa-solid ${active ? 'fa-square-check' : 'fa-regular fa-square'} text-[11px]"></i>
+                            <span class="text-[10px] leading-tight">${item.label}</span>
+                        </div>
+                    `;
+                    els.docElemenList.appendChild(pill);
+                });
+
+                const titleVal = els.inputTitle.value.trim();
+                if (titleVal) {
+                    els.docTitle.textContent = `Aktiviti: ${titleVal}`;
+                    els.docTitle.classList.remove('hidden');
+                } else {
+                    els.docTitle.classList.add('hidden');
+                }
+
+                const notesVal = els.inputNotes.value.trim();
+                els.notesCharCount.textContent = `${els.inputNotes.value.length} aksara`;
+                if (notesVal) {
+                    els.docNotes.textContent = notesVal;
+                    els.docNotes.classList.remove('italic', 'text-slate-400');
+                    els.docNotes.classList.add('text-slate-800');
+                } else {
+                    els.docNotes.textContent = 'Tiada catatan aktiviti dimasukkan lagi. Sila lengkapkan ruangan catatan di sebelah kiri.';
+                    els.docNotes.classList.add('italic', 'text-slate-400');
+                    els.docNotes.classList.remove('text-slate-800');
+                }
+
+                els.docPhotoGrid.innerHTML = '';
+                if (state.photos.length === 0) {
+                    els.docPhotoGrid.innerHTML = `
+                        <div class="col-span-2 border border-dashed border-slate-300 rounded-lg py-7 text-center text-slate-400 text-[11px]">
+                            <i class="fa-regular fa-image text-xl mb-1 block text-slate-300"></i>
+                            Ruangan gambar dokumentasi akan dipaparkan di sini selepas gambar dimuat naik.
+                        </div>
+                    `;
+                } else {
+                    const isSingle = state.photos.length === 1;
+                    state.photos.forEach((photo, idx) => {
+                        const figure = document.createElement('figure');
+                        figure.className = `${isSingle ? 'col-span-2 max-w-[75%] mx-auto w-full' : ''} border border-slate-200 rounded-lg overflow-hidden bg-white`;
+                        const imgHeight = state.photos.length <= 2 ? 'h-[48mm]' : 'h-[36mm]';
+                        figure.innerHTML = `
+                            <div class="w-full ${imgHeight} bg-slate-100 overflow-hidden">
+                                <img src="${photo.dataUrl}" alt="Dokumentasi ${idx + 1}" class="w-full h-full object-cover">
+                            </div>
+                            <figcaption class="px-2.5 py-1.5 text-[10px] text-slate-600 bg-slate-50 border-t border-slate-100 text-center font-medium truncate">
+                                ${photo.caption ? photo.caption : `Gambar ${idx + 1}: Dokumentasi Pelaksanaan`}
+                            </figcaption>
+                        `;
+                        els.docPhotoGrid.appendChild(figure);
+                    });
+                }
+
+                adjustA4PreviewScale();
+            }
+
+            function adjustA4PreviewScale() {
+                if (els.panelPreview.classList.contains('hidden')) return;
+                const viewportWidth = els.previewViewport.clientWidth - 32;
+                const a4PixelWidth = 794;
+                const scale = Math.min(1, viewportWidth / a4PixelWidth);
+
+                els.a4ScaleContainer.style.transform = `scale(${scale})`;
+                const scaledHeight = els.a4Document.offsetHeight * scale;
+                els.a4ScaleContainer.style.height = `${scaledHeight}px`;
+            }
+
+            /* ==================== PENJANAAN & MUAT TURUN PDF ==================== */
+
+            async function generatePDF() {
+                const payload = validateAndCollectData();
+                if (!payload) return;
+
+                if (typeof html2pdf === 'undefined') {
+                    showToast('Pustaka PDF sedang dimuatkan. Sila gunakan butang Cetak sebagai alternatif.', 'error');
+                    return;
+                }
+
+                showLoading('Sedang Menjana Fail PDF...', 'Menyusun format rasmi A4 dan memproses lampiran gambar anda.');
+
+                try {
+                    const cloneWrapper = document.createElement('div');
+                    cloneWrapper.style.position = 'fixed';
+                    cloneWrapper.style.left = '-9999px';
+                    cloneWrapper.style.top = '0';
+                    cloneWrapper.style.width = '210mm';
+                    cloneWrapper.style.background = '#ffffff';
+
+                    const docClone = els.a4Document.cloneNode(true);
+                    docClone.style.boxShadow = 'none';
+                    docClone.style.margin = '0';
+                    docClone.style.width = '210mm';
+                    docClone.style.minHeight = '296mm';
+
+                    cloneWrapper.appendChild(docClone);
+                    document.body.appendChild(cloneWrapper);
+
+                    const safeClass = payload.kelas.replace(/[^a-zA-Z0-9]/g, '_');
+                    const safeDate = payload.date || 'Tarikh';
+                    const filename = `Laporan_Karakter_${safeClass}_${safeDate}.pdf`;
+
+                    const opt = {
+                        margin: 0,
+                        filename: filename,
+                        image: { type: 'jpeg', quality: 0.95 },
+                        html2canvas: {
+                            scale: 2,
+                            useCORS: true,
+                            logging: false,
+                            letterRendering: true
+                        },
+                        jsPDF: {
+                            unit: 'mm',
+                            format: 'a4',
+                            orientation: 'portrait'
+                        },
+                        pagebreak: { mode: ['avoid-all'] }
+                    };
+
+                    await html2pdf().set(opt).from(docClone).save();
+
+                    document.body.removeChild(cloneWrapper);
+                    showToast(`Laporan "${filename}" berjaya dimuat turun!`, 'success');
+                } catch (err) {
+                    console.error('Ralat menjana PDF:', err);
+                    showToast('Ralat semasa menjana PDF. Sila cuba lagi atau gunakan butang Cetak.', 'error');
+                } finally {
+                    hideLoading();
+                }
+            }
+
+            /* ==================== DATA CONTOH & SET SEMULA ==================== */
+
+            function loadDemoData() {
+                const today = new Date().toISOString().split('T')[0];
+                els.inputDate.value = today;
+                els.inputTime.value = '08:30';
+
+                els.inputClass.value = '5 Bestari';
+                els.inputClassCustom.classList.add('hidden');
+
+                els.inputSubject.value = 'Bahasa Melayu';
+                els.inputSubjectCustom.classList.add('hidden');
+
+                els.inputTeacher.value = 'Cikgu Ahmad Faizal bin Abdullah';
+                els.inputTeacherCustom.classList.add('hidden');
+
+                els.inputTitle.value = 'Projek Kumpulan: Sudut Bacaan & Kempen Budi Bahasa Kelas';
+                els.inputNotes.value =
+                    'Murid dibahagikan kepada 5 kumpulan kecil untuk merancang dan membina sudut bacaan mini kelas menggunakan bahan kitar semula. ' +
+                    'Setiap ketua kumpulan membahagikan tugas secara adil manakala ahli kumpulan saling membantu memastikan hasil kerja siap dalam tempoh ditetapkan.\n\n' +
+                    'Impak: Murid menunjukkan tahap kerjasama yang sangat tinggi, saling menghormati pandangan rakan, serta berjaya menyelesaikan cabaran kekangan bahan secara kreatif.';
+
+                state.selectedElements.clear();
+                state.selectedElements.add('penyayang');
+                state.selectedElements.add('berupaya');
+                state.selectedElements.add('memimpin');
+
+                state.photos = [
+                    {
+                        id: 'demo-1',
+                        dataUrl: createSamplePhoto('#1e3a8a', '#3b82f6', 'Sesi Perbincangan Kumpulan', 'Murid merancang tugasan projek bersama'),
+                        caption: 'Murid berbincang dan membahagikan tugas dalam kumpulan.'
+                    },
+                    {
+                        id: 'demo-2',
+                        dataUrl: createSamplePhoto('#065f46', '#10b981', 'Pembentangan Hasil Kerja', 'Penerapan nilai kepimpinan & keyakinan'),
+                        caption: 'Ketua kumpulan membentangkan hasil sudut bacaan kelas.'
+                    }
+                ];
+
+                renderElemenSelector();
+                renderPhotoList();
+                updatePreview();
+                showToast('Data contoh dimuatkan! Anda boleh uji "Simpan Sheet" atau "Muat Turun PDF".', 'info');
+            }
+
+            function createSamplePhoto(colorStart, colorEnd, title, subtitle) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 500;
+                const ctx = canvas.getContext('2d');
+
+                const grad = ctx.createLinearGradient(0, 0, 800, 500);
+                grad.addColorStop(0, colorStart);
+                grad.addColorStop(1, colorEnd);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 800, 500);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.beginPath();
+                ctx.arc(680, 100, 160, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(120, 420, 120, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 34px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(title, 400, 235);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.font = '20px Inter, sans-serif';
+                ctx.fillText(subtitle, 400, 278);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.font = '600 14px Inter, sans-serif';
+                ctx.fillText('CONTOH GAMBAR DOKUMENTASI SEKOLAH', 400, 450);
+
+                return canvas.toDataURL('image/jpeg', 0.85);
+            }
+
+            function resetForm() {
+                const today = new Date().toISOString().split('T')[0];
+                els.inputDate.value = today;
+                els.inputTime.value = '08:00';
+
+                els.inputClass.value = '';
+                els.inputClassCustom.value = '';
+                els.inputClassCustom.classList.add('hidden');
+
+                els.inputSubject.value = '';
+                els.inputSubjectCustom.value = '';
+                els.inputSubjectCustom.classList.add('hidden');
+
+                els.inputTeacher.value = '';
+                els.inputTeacherCustom.value = '';
+                els.inputTeacherCustom.classList.add('hidden');
+
+                els.inputTitle.value = '';
+                els.inputNotes.value = '';
+
+                state.selectedElements.clear();
+                state.photos = [];
+
+                renderElemenSelector();
+                renderPhotoList();
+                updatePreview();
+                showToast('Borang telah ditetapkan semula.', 'info');
+            }
+
+            /* ==================== PENGENDALI ACARA ==================== */
+
+            function initEvents() {
+                els.toggleSchoolBtn.addEventListener('click', () => {
+                    els.schoolInfoBody.classList.toggle('hidden');
+                    els.schoolChevron.classList.toggle('rotate-180');
+                });
+
+                els.inputSchoolLogo.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        state.customLogoUrl = ev.target.result;
+                        els.docCustomLogo.src = state.customLogoUrl;
+                        els.docCustomLogo.classList.remove('hidden');
+                        els.docDefaultCrest.classList.add('hidden');
+                        els.btnRemoveLogo.classList.remove('hidden');
+                        showToast('Lencana sekolah berjaya dikemas kini.', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                els.btnRemoveLogo.addEventListener('click', () => {
+                    state.customLogoUrl = null;
+                    els.inputSchoolLogo.value = '';
+                    els.docCustomLogo.classList.add('hidden');
+                    els.docDefaultCrest.classList.remove('hidden');
+                    els.btnRemoveLogo.classList.add('hidden');
+                    showToast('Kembali menggunakan lencana lalai.', 'info');
+                });
+
+                function bindSelectWithCustom(selectEl, customEl) {
+                    selectEl.addEventListener('change', () => {
+                        if (selectEl.value === 'LAIN_LAIN') {
+                            customEl.classList.remove('hidden');
+                            customEl.focus();
+                        } else {
+                            customEl.classList.add('hidden');
+                        }
+                        updatePreview();
+                    });
+                    customEl.addEventListener('input', updatePreview);
+                }
+
+                bindSelectWithCustom(els.inputClass, els.inputClassCustom);
+                bindSelectWithCustom(els.inputSubject, els.inputSubjectCustom);
+                bindSelectWithCustom(els.inputTeacher, els.inputTeacherCustom);
+
+                [
+                    els.inputSchoolName,
+                    els.inputSchoolCode,
+                    els.inputSchoolAddress,
+                    els.inputDate,
+                    els.inputTime,
+                    els.inputTitle,
+                    els.inputNotes
+                ].forEach(el => el.addEventListener('input', updatePreview));
+
+                els.photoDropzone.addEventListener('click', () => els.inputPhotos.click());
+                els.inputPhotos.addEventListener('change', (e) => {
+                    handlePhotoFiles(e.target.files);
+                    e.target.value = '';
+                });
+
+                els.photoDropzone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    els.photoDropzone.classList.add('dropzone-active');
+                });
+                els.photoDropzone.addEventListener('dragleave', () => {
+                    els.photoDropzone.classList.remove('dropzone-active');
+                });
+                els.photoDropzone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    els.photoDropzone.classList.remove('dropzone-active');
+                    handlePhotoFiles(e.dataTransfer.files);
+                });
+
+                els.tabForm.addEventListener('click', () => {
+                    els.panelForm.classList.remove('hidden');
+                    els.panelPreview.classList.add('hidden');
+                    els.tabForm.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-school-800 text-white shadow-sm transition';
+                    els.tabPreview.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                });
+
+                els.tabPreview.addEventListener('click', () => {
+                    els.panelForm.classList.add('hidden');
+                    els.panelPreview.classList.remove('hidden');
+                    els.tabPreview.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-school-800 text-white shadow-sm transition';
+                    els.tabForm.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                    requestAnimationFrame(adjustA4PreviewScale);
+                });
+
+                els.btnDemo.addEventListener('click', loadDemoData);
+                els.btnPrint.addEventListener('click', () => window.print());
+                els.btnSaveSheetList.forEach(btn => btn.addEventListener('click', saveToGoogleSheet));
+                els.btnDownloadList.forEach(btn => btn.addEventListener('click', generatePDF));
+
+                els.btnReset.addEventListener('click', () => {
+                    els.resetModal.classList.remove('hidden');
+                    els.resetModal.classList.add('flex');
+                });
+                els.btnCancelReset.addEventListener('click', () => {
+                    els.resetModal.classList.add('hidden');
+                    els.resetModal.classList.remove('flex');
+                });
+                els.btnConfirmReset.addEventListener('click', () => {
+                    els.resetModal.classList.add('hidden');
+                    els.resetModal.classList.remove('flex');
+                    resetForm();
+                });
+
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth >= 1280) {
+                        els.panelForm.classList.remove('hidden');
+                        els.panelPreview.classList.remove('hidden');
+                    }
+                    adjustA4PreviewScale();
+                });
+            }
+
+            /* ==================== INISIALISASI APLIKASI ==================== */
+            function init() {
+                const now = new Date();
+                els.inputDate.value = now.toISOString().split('T')[0];
+                els.inputTime.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                renderElemenSelector();
+                initEvents();
+                updatePreview();
+            }
+
+            window.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+</body>
+</html>
