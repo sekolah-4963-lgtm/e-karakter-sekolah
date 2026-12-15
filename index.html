@@ -2386,69 +2386,38 @@
 
                 showLoading('Menjana PDF Dashboard...', 'Menyusun KPI, carta analitik dan jadual laporan penuh tanpa overflow.');
 
-                let pdfWrapper = null;
                 try {
                     const schoolName = els.inputSchoolName.value.trim() || 'SEKOLAH';
                     const schoolCode = els.inputSchoolCode.value.trim() || '-';
                     const schoolAddress = els.inputSchoolAddress.value.trim() || '-';
                     const activeLogo = state.customLogoUrl || OFFICIAL_LOGO_URL;
 
+                    // Pra-muat lencana sekolah bagi memastikan imej sedia sebelum cetakan PDF
+                    const logoReady = await new Promise(resolve => {
+                        const testImg = new Image();
+                        testImg.crossOrigin = 'anonymous';
+                        testImg.onload = () => resolve(true);
+                        testImg.onerror = () => resolve(false);
+                        testImg.src = activeLogo;
+                        setTimeout(() => resolve(false), 3000);
+                    });
+
                     // Tangkap imej beresolusi tinggi daripada kedua-dua carta Chart.js
                     const elemenCanvas = document.getElementById('chart-elemen');
                     const kelasCanvas = document.getElementById('chart-kelas');
                     const elemenChartImg = elemenCanvas ? elemenCanvas.toDataURL('image/png', 1.0) : '';
                     const kelasChartImg = kelasCanvas ? kelasCanvas.toDataURL('image/png', 1.0) : '';
-
-                    // Maklumat penapis aktif
-                    const filterInfo = [];
-                    if (els.dashFilterKelas.value) filterInfo.push(`Kelas: ${els.dashFilterKelas.value}`);
-                    if (els.dashFilterElemen.value) filterInfo.push(`Elemen: ${els.dashFilterElemen.value}`);
-                    if (els.dashSearch.value.trim()) filterInfo.push(`Carian: "${els.dashSearch.value.trim()}"`);
-                    const filterSummary = filterInfo.length ? filterInfo.join(' | ') : 'Semua Rekod (Tiada Penapis)';
-
-                    const generatedAt = new Date().toLocaleString('ms-MY', {
-                        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-                    });
-
-                    // Bina baris jadual dengan pembalutan teks ketat (tiada overflow)
-                    const rowsHtml = state.filteredRecords.map((rec, idx) => `
-                        <tr style="page-break-inside: avoid; break-inside: avoid; background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                            <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: 600; color: #64748b; vertical-align: top;">${idx + 1}</td>
-                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">
-                                <div style="font-weight: 700; color: #1e3a8a; font-size: 9px;">${escapeHtml(rec.idRujukan)}</div>
-                                <div style="color: #475569; font-size: 8.5px; margin-top: 2px;">${escapeHtml(rec.tarikh)}</div>
-                            </td>
-                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">
-                                <div style="font-weight: 700; color: #0f172a;">${escapeHtml(rec.kelas)}</div>
-                                <div style="color: #475569; font-size: 8.5px; margin-top: 2px;">${escapeHtml(rec.mataPelajaran)}</div>
-                            </td>
-                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; font-weight: 600; color: #0f172a; word-wrap: break-word; overflow-wrap: break-word;">
-                                ${escapeHtml(rec.guru)}
-                            </td>
-                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; color: #1e40af; font-weight: 600; word-wrap: break-word; overflow-wrap: break-word;">
-                                ${escapeHtml(rec.elemenTeras)}
-                            </td>
-                            <td style="padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">
-                                <div style="font-weight: 700; color: #0f172a; margin-bottom: 2px;">${escapeHtml(rec.tajuk && rec.tajuk !== '-' ? rec.tajuk : 'Aktiviti Karakter')}</div>
-                                <div style="color: #334155; font-size: 8.5px; line-height: 1.35;">${escapeHtml(rec.catatan)}</div>
-                            </td>
+// ... existing code ... -->
                             <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700; color: #047857; vertical-align: top;">
                                 ${rec.bilGambar}
                             </td>
                         </tr>
                     `).join('');
 
-                    // Pembalut luar untuk menyembunyikan pratonton sementara daripada skrin (TIDAK dihantar terus ke html2pdf)
-                    pdfWrapper = document.createElement('div');
-                    pdfWrapper.style.position = 'fixed';
-                    pdfWrapper.style.left = '-9999px';
-                    pdfWrapper.style.top = '0';
-                    pdfWrapper.style.width = '1046px';
-                    pdfWrapper.style.background = '#ffffff';
-
-                    // Elemen kandungan sebenar tanpa position:fixed / left:-9999px (sasaran tepat html2pdf = 277mm / 1046px)
+                    // Elemen kandungan PDF mengikut lebar tepat kawasan cetakan A4 melintang (297mm - 20mm margin = 277mm)
                     const pdfContent = document.createElement('div');
-                    pdfContent.style.width = '1046px';
+                    pdfContent.style.width = '277mm';
+                    pdfContent.style.maxWidth = '100%';
                     pdfContent.style.padding = '0';
                     pdfContent.style.margin = '0';
                     pdfContent.style.background = '#ffffff';
@@ -2457,87 +2426,18 @@
                     pdfContent.style.boxSizing = 'border-box';
 
                     pdfContent.innerHTML = `
-                        <div style="width: 1046px; box-sizing: border-box; overflow: hidden; background: #ffffff;">
+                        <div style="width: 100%; box-sizing: border-box; overflow: hidden; background: #ffffff;">
                             <!-- Kepala Laporan Dashboard -->
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 10px; border-bottom: 2.5px solid #172554; margin-bottom: 12px;">
                                 <div style="display: flex; align-items: center; gap: 12px;">
-                                    <img src="${activeLogo}" alt="Lencana" crossorigin="anonymous" style="width: 52px; height: 52px; object-fit: contain; flex-shrink: 0;">
+                                    ${logoReady ? `<img src="${activeLogo}" alt="Lencana" crossorigin="anonymous" style="width: 52px; height: 52px; object-fit: contain; flex-shrink: 0;">` : ''}
                                     <div>
                                         <div style="font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: #1e40af; text-transform: uppercase;">Kementerian Pendidikan Malaysia</div>
                                         <div style="font-size: 16px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 1px;">${escapeHtml(schoolName)}</div>
                                         <div style="font-size: 9.5px; color: #475569;">${escapeHtml(schoolAddress)} &bull; Kod Sekolah: <strong>${escapeHtml(schoolCode)}</strong></div>
                                     </div>
                                 </div>
-                                <div style="text-align: right; flex-shrink: 0;">
-                                    <div style="display: inline-block; background: #172554; color: #ffffff; font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 6px; letter-spacing: 0.04em;">
-                                        LAPORAN DASHBOARD e-KARAKTER
-                                    </div>
-                                    <div style="font-size: 8.5px; color: #64748b; margin-top: 5px;">Dijana pada: <strong>${escapeHtml(generatedAt)}</strong></div>
-                                    <div style="font-size: 8px; color: #64748b; margin-top: 2px;">Penapis: ${escapeHtml(filterSummary)}</div>
-                                </div>
-                            </div>
-
-                            <!-- 4 Kad KPI Ringkasan -->
-                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">
-                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #1e40af; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
-                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Jumlah Laporan</div>
-                                    <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px;">${escapeHtml(els.kpiTotalReports.textContent)}</div>
-                                    <div style="font-size: 8px; color: #059669; font-weight: 600;">Direkodkan dalam sistem</div>
-                                </div>
-                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #059669; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
-                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Guru Terlibat</div>
-                                    <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px;">${escapeHtml(els.kpiTotalTeachers.textContent)}</div>
-                                    <div style="font-size: 8px; color: #475569;">Guru pelaksana unik</div>
-                                </div>
-                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #d97706; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
-                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Kelas Terlibat</div>
-                                    <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px;">${escapeHtml(els.kpiTotalClasses.textContent)}</div>
-                                    <div style="font-size: 8px; color: #475569;">Kelas telah melaksanakan</div>
-                                </div>
-                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
-                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Elemen Dominan</div>
-                                    <div style="font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 5px; word-wrap: break-word;">${escapeHtml(els.kpiTopElement.textContent)}</div>
-                                    <div style="font-size: 8px; color: #7c3aed; font-weight: 600; margin-top: 2px;">${escapeHtml(els.kpiTopElementSub.textContent)}</div>
-                                </div>
-                            </div>
-
-                            <!-- 2 Carta Analitik -->
-                            <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid;">
-                                <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff;">
-                                    <div style="font-size: 10px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">Taburan Elemen Teras Karakter</div>
-                                    <div style="text-align: center;">
-                                        ${elemenChartImg ? `<img src="${elemenChartImg}" style="width: 100%; max-height: 200px; object-fit: contain;">` : ''}
-                                    </div>
-                                </div>
-                                <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff;">
-                                    <div style="font-size: 10px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">Pecahan Laporan Mengikut Kelas</div>
-                                    <div style="text-align: center;">
-                                        ${kelasChartImg ? `<img src="${kelasChartImg}" style="width: 100%; max-height: 200px; object-fit: contain;">` : ''}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Jadual Rekod Laporan Penuh -->
-                            <div style="margin-bottom: 6px; font-size: 10.5px; font-weight: 800; color: #172554; text-transform: uppercase;">
-                                Senarai Rekod Laporan (${state.filteredRecords.length} Rekod)
-                            </div>
-                            <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9px; line-height: 1.3;">
-                                <thead style="display: table-header-group;">
-                                    <tr style="background-color: #172554; color: #ffffff;">
-                                        <th style="width: 4%; padding: 6px 4px; border: 1px solid #172554; text-align: center;">#</th>
-                                        <th style="width: 14%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">ID &amp; Tarikh</th>
-                                        <th style="width: 14%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">Kelas &amp; Subjek</th>
-                                        <th style="width: 16%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">Guru Pelaksana</th>
-                                        <th style="width: 16%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">Elemen Teras</th>
-                                        <th style="width: 30%; padding: 6px 6px; border: 1px solid #172554; text-align: left;">Tajuk &amp; Catatan Pelaksanaan</th>
-                                        <th style="width: 6%; padding: 6px 4px; border: 1px solid #172554; text-align: center;">Foto</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${rowsHtml}
-                                </tbody>
-                            </table>
-
+// ... existing code ... -->
                             <!-- Pengaki Dokumen -->
                             <div style="margin-top: 12px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 8.5px; color: #64748b;">
                                 <span>Dijana secara automatik melalui Sistem e-Karakter Sekolah</span>
@@ -2545,24 +2445,6 @@
                             </div>
                         </div>
                     `;
-
-                    pdfWrapper.appendChild(pdfContent);
-                    document.body.appendChild(pdfWrapper);
-
-                    // Tunggu semua imej (lencana & carta) selesai dimuatkan sebelum menjana PDF
-                    const imgs = Array.from(pdfContent.querySelectorAll('img'));
-                    await Promise.all(imgs.map(img => new Promise(resolve => {
-                        if (img.complete && img.naturalWidth > 0) {
-                            resolve();
-                        } else {
-                            img.onload = () => resolve();
-                            img.onerror = () => {
-                                img.style.display = 'none';
-                                resolve();
-                            };
-                            setTimeout(resolve, 3000);
-                        }
-                    })));
 
                     const filename = `Laporan_Dashboard_eKarakter_${new Date().toISOString().split('T')[0]}.pdf`;
                     const opt = {
@@ -2575,8 +2457,6 @@
                             allowTaint: false,
                             logging: false,
                             backgroundColor: '#ffffff',
-                            width: 1046,
-                            windowWidth: 1046,
                             scrollX: 0,
                             scrollY: 0
                         },
@@ -2594,9 +2474,6 @@
                     console.error('Ralat menjana PDF Dashboard:', err);
                     showToast('Gagal menjana PDF Dashboard. Sila cuba lagi.', 'error');
                 } finally {
-                    if (pdfWrapper && pdfWrapper.parentNode) {
-                        pdfWrapper.parentNode.removeChild(pdfWrapper);
-                    }
                     hideLoading();
                 }
             }
