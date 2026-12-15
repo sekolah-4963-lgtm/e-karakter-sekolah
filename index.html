@@ -135,8 +135,8 @@
             <div class="flex items-center justify-between h-16 sm:h-18 gap-3">
                 <!-- Identiti Aplikasi -->
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-md shrink-0 text-school-900">
-                        <i class="fa-solid fa-graduation-cap text-xl"></i>
+                    <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 border border-amber-400/60">
+                        <img src="https://i.postimg.cc/7Y6mN6hT/lencana-png.png" alt="Lencana Rasmi Sekolah" crossorigin="anonymous" class="w-full h-full object-contain">
                     </div>
                     <div class="truncate">
                         <h1 class="font-display font-bold text-base sm:text-lg tracking-tight leading-tight truncate">
@@ -266,7 +266,7 @@
                                 </label>
                                 <input type="file" id="input-school-logo" accept="image/*" class="hidden">
                                 <button type="button" id="btn-remove-logo" class="hidden text-xs text-red-600 hover:text-red-700 font-medium cursor-pointer">
-                                    <i class="fa-solid fa-trash-can mr-1"></i>Guna Lencana Lalai
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>Guna Lencana Rasmi
                                 </button>
                             </div>
                         </div>
@@ -275,63 +275,65 @@
 
                 <!-- KAD 2: MAKLUMAT ASAS PELAKSANAAN -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
-                    <div class="flex items-center gap-2.5 pb-2 border-b border-slate-100">
-                        <span class="w-7 h-7 rounded-lg bg-blue-100 text-school-700 flex items-center justify-center text-xs font-bold">1</span>
-                        <h2 class="font-display font-bold text-slate-800 text-base">Maklumat Asas Pelaksanaan</h2>
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-blue-100 text-school-700 flex items-center justify-center text-xs font-bold">1</span>
+                            <h2 class="font-display font-bold text-slate-800 text-base">Maklumat Asas Pelaksanaan</h2>
+                        </div>
+                        <button type="button" id="btn-refresh-rujukan" title="Muat semula senarai dropdown daripada tab Rujukan Google Sheet"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 hover:bg-blue-100 text-school-700 border border-blue-200/70 transition cursor-pointer">
+                            <i id="icon-refresh-rujukan" class="fa-solid fa-arrows-rotate"></i>
+                            <span id="rujukan-status-text">Segerak Rujukan</span>
+                        </button>
                     </div>
 
                     <!-- Tarikh & Masa -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label for="input-date" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                <i class="fa-regular fa-calendar text-school-600 mr-1"></i> Tarikh Pelaksanaan <span class="text-red-500">*</span>
+                            <label for="input-date" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Tarikh Pelaksanaan <span class="text-red-500">*</span>
                             </label>
-                            <input type="date" id="input-date" required
-                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                            <div class="relative">
+                                <input type="date" id="input-date"
+                                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                            </div>
                         </div>
+
                         <div>
-                            <label for="input-time" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                <i class="fa-regular fa-clock text-school-600 mr-1"></i> Masa Pelaksanaan <span class="text-red-500">*</span>
+                            <label for="input-time" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Masa Pelaksanaan <span class="text-red-500">*</span>
                             </label>
-                            <input type="time" id="input-time" required
-                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                            <div class="relative">
+                                <input type="time" id="input-time"
+                                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
+                            </div>
                         </div>
                     </div>
 
                     <!-- Pilih Kelas & Mata Pelajaran -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label for="input-class" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                <i class="fa-solid fa-chalkboard-user text-school-600 mr-1"></i> Pilih Kelas <span class="text-red-500">*</span>
+                            <label for="input-class" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Pilih Kelas <span class="text-red-500">*</span>
                             </label>
                             <select id="input-class"
                                 class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
                                 <option value="">-- Pilih Kelas --</option>
-                                <optgroup label="Tahap 1">
-                                    <option value="1 Bestari">1 Bestari</option>
-                                    <option value="1 Cemerlang">1 Cemerlang</option>
-                                    <option value="2 Bestari">2 Bestari</option>
-                                    <option value="2 Cemerlang">2 Cemerlang</option>
-                                    <option value="3 Bestari">3 Bestari</option>
-                                    <option value="3 Cemerlang">3 Cemerlang</option>
-                                </optgroup>
-                                <optgroup label="Tahap 2">
-                                    <option value="4 Bestari">4 Bestari</option>
-                                    <option value="4 Cemerlang">4 Cemerlang</option>
-                                    <option value="5 Bestari">5 Bestari</option>
-                                    <option value="5 Cemerlang">5 Cemerlang</option>
-                                    <option value="6 Bestari">6 Bestari</option>
-                                    <option value="6 Cemerlang">6 Cemerlang</option>
-                                </optgroup>
+                                <option value="1 Bestari">1 Bestari</option>
+                                <option value="2 Cemerlang">2 Cemerlang</option>
+                                <option value="3 Bestari">3 Bestari</option>
+                                <option value="4 Cemerlang">4 Cemerlang</option>
+                                <option value="5 Bestari">5 Bestari</option>
+                                <option value="6 Cemerlang">6 Cemerlang</option>
                                 <option value="LAIN_LAIN">+ Lain-lain (Taip Manual)</option>
                             </select>
-                            <input type="text" id="input-class-custom" placeholder="Masukkan nama kelas (cth: 4 Ibnu Sina)"
-                                class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-blue-300 bg-blue-50/40 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none">
+                            <input type="text" id="input-class-custom" placeholder="Masukkan nama kelas..."
+                                class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-school-600 bg-blue-50/40 focus:ring-2 focus:ring-school-600/20 outline-none transition">
                         </div>
 
                         <div>
-                            <label for="input-subject" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                <i class="fa-solid fa-book-open text-school-600 mr-1"></i> Mata Pelajaran <span class="text-red-500">*</span>
+                            <label for="input-subject" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Mata Pelajaran <span class="text-red-500">*</span>
                             </label>
                             <select id="input-subject"
                                 class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
@@ -343,37 +345,31 @@
                                 <option value="Pendidikan Islam">Pendidikan Islam</option>
                                 <option value="Pendidikan Moral">Pendidikan Moral</option>
                                 <option value="Sejarah">Sejarah</option>
-                                <option value="Reka Bentuk & Teknologi (RBT)">Reka Bentuk &amp; Teknologi (RBT)</option>
-                                <option value="Pendidikan Jasmani & Kesihatan">Pendidikan Jasmani &amp; Kesihatan</option>
-                                <option value="Pendidikan Seni Visual">Pendidikan Seni Visual</option>
-                                <option value="Pendidikan Muzik">Pendidikan Muzik</option>
                                 <option value="Perhimpunan / Program HEM">Perhimpunan / Program HEM</option>
                                 <option value="LAIN_LAIN">+ Lain-lain (Taip Manual)</option>
                             </select>
-                            <input type="text" id="input-subject-custom" placeholder="Masukkan mata pelajaran / program"
-                                class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-blue-300 bg-blue-50/40 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none">
+                            <input type="text" id="input-subject-custom" placeholder="Masukkan mata pelajaran..."
+                                class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-school-600 bg-blue-50/40 focus:ring-2 focus:ring-school-600/20 outline-none transition">
                         </div>
                     </div>
 
-                    <!-- Pilih Guru -->
+                    <!-- Pilih Guru Bertanggungjawab -->
                     <div>
-                        <label for="input-teacher" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            <i class="fa-solid fa-user-tie text-school-600 mr-1"></i> Guru Bertanggungjawab <span class="text-red-500">*</span>
+                        <label for="input-teacher" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Guru Bertanggungjawab <span class="text-red-500">*</span>
                         </label>
                         <select id="input-teacher"
                             class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
                             <option value="">-- Pilih Nama Guru --</option>
                             <option value="Cikgu Ahmad Faizal bin Abdullah">Cikgu Ahmad Faizal bin Abdullah</option>
                             <option value="Puan Siti Nurhaliza binti Ismail">Puan Siti Nurhaliza binti Ismail</option>
-                            <option value="Encik Muhammad Hafiz bin Rahman">Encik Muhammad Hafiz bin Rahman</option>
-                            <option value="Puan Noraini binti Hassan">Puan Noraini binti Hassan</option>
-                            <option value="Cikgu Kavitha a/p Subramaniam">Cikgu Kavitha a/p Subramaniam</option>
-                            <option value="Cikgu Tan Wei Ming">Cikgu Tan Wei Ming</option>
                             <option value="Ustaz Mohd Ridzuan bin Salleh">Ustaz Mohd Ridzuan bin Salleh</option>
+                            <option value="Encik Muhammad Hafiz bin Rahman">Encik Muhammad Hafiz bin Rahman</option>
+                            <option value="Cikgu Kavitha a/p Subramaniam">Cikgu Kavitha a/p Subramaniam</option>
                             <option value="LAIN_LAIN">+ Lain-lain (Taip Nama Guru)</option>
                         </select>
-                        <input type="text" id="input-teacher-custom" placeholder="Taip nama penuh guru"
-                            class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-blue-300 bg-blue-50/40 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none">
+                        <input type="text" id="input-teacher-custom" placeholder="Masukkan nama penuh guru..."
+                            class="hidden mt-2 w-full px-3.5 py-2 text-sm rounded-xl border border-school-600 bg-blue-50/40 focus:ring-2 focus:ring-school-600/20 outline-none transition">
                     </div>
                 </div>
 
@@ -384,41 +380,39 @@
                             <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">2</span>
                             <div>
                                 <h2 class="font-display font-bold text-slate-800 text-base">Elemen Teras Karakter</h2>
-                                <p class="text-[11px] text-slate-500">Pilih satu atau lebih elemen yang diterapkan</p>
+                                <p class="text-[11px] text-slate-500">Pilih satu atau lebih nilai karakter yang diterapkan</p>
                             </div>
                         </div>
                         <span id="elemen-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">0 Dipilih</span>
                     </div>
 
-                    <div id="elemen-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <!-- Dijana melalui JavaScript -->
-                    </div>
+                    <div id="elemen-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <!-- KAD 4: CATATAN AKTIVITI -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
                     <div class="flex items-center gap-2.5 pb-2 border-b border-slate-100">
-                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">3</span>
-                        <h2 class="font-display font-bold text-slate-800 text-base">Catatan &amp; Pelaksanaan Aktiviti</h2>
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">3</span>
+                        <h2 class="font-display font-bold text-slate-800 text-base">Catatan Aktiviti &amp; Impak</h2>
                     </div>
 
                     <div>
-                        <label for="input-title" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Tajuk Aktiviti / Program (Pilihan)
+                        <label for="input-title" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Tajuk Ringkas Aktiviti <span class="text-slate-400 font-normal">(Pilihan)</span>
                         </label>
-                        <input type="text" id="input-title" placeholder="Contoh: Bengkel Kerjasama Kumpulan & Projek Mini Kelas"
+                        <input type="text" id="input-title" placeholder="Contoh: Projek Kumpulan Sudut Bacaan & Budi Bahasa"
                             class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition">
                     </div>
 
                     <div>
-                        <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center justify-between mb-1">
                             <label for="input-notes" class="block text-xs font-semibold text-slate-700">
-                                Catatan Aktiviti &amp; Impak Murid <span class="text-red-500">*</span>
+                                Catatan Pelaksanaan &amp; Impak kepada Murid <span class="text-red-500">*</span>
                             </label>
-                            <span id="notes-char-count" class="text-[11px] text-slate-400 font-medium">0 aksara</span>
+                            <span id="notes-char-count" class="text-[11px] text-slate-400">0 aksara</span>
                         </div>
-                        <textarea id="input-notes" rows="5" placeholder="Nyatakan secara ringkas perjalanan aktiviti, penglibatan murid, serta impak penerapan elemen karakter..."
-                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition resize-y leading-relaxed"></textarea>
+                        <textarea id="input-notes" rows="5" placeholder="Huraikan secara ringkas pelaksanaan aktiviti, penglibatan murid, serta impak penerapan elemen karakter..."
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-school-600 focus:ring-2 focus:ring-school-600/20 outline-none transition resize-y"></textarea>
                     </div>
                 </div>
 
@@ -426,54 +420,51 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
                     <div class="flex items-center justify-between pb-2 border-b border-slate-100">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold">4</span>
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">4</span>
                             <div>
                                 <h2 class="font-display font-bold text-slate-800 text-base">Lampiran Gambar</h2>
-                                <p class="text-[11px] text-slate-500">Maksimum 4 keping gambar (juga disimpan ke Google Drive)</p>
+                                <p class="text-[11px] text-slate-500">Muat naik sehingga 4 keping gambar aktiviti</p>
                             </div>
                         </div>
                         <span id="photo-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">0 / 4</span>
                     </div>
 
                     <div id="photo-dropzone"
-                        class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-school-600 hover:bg-school-50/40 transition cursor-pointer">
+                        class="border-2 border-dashed border-slate-300 hover:border-school-600 bg-slate-50/70 hover:bg-blue-50/40 rounded-2xl p-6 text-center cursor-pointer transition">
                         <input type="file" id="input-photos" accept="image/*" multiple class="hidden">
-                        <div class="w-12 h-12 rounded-full bg-school-50 text-school-600 flex items-center justify-center mx-auto mb-3 text-xl">
-                            <i class="fa-regular fa-images"></i>
+                        <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-200 text-school-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
                         </div>
-                        <p class="text-sm font-semibold text-slate-700">Klik untuk pilih gambar atau seret ke sini</p>
-                        <p class="text-xs text-slate-500 mt-1">Menyokong format JPG, PNG atau WEBP (Disyorkan orientasi melintang)</p>
+                        <p class="text-sm font-semibold text-slate-700">Klik untuk pilih gambar atau seret &amp; lepas di sini</p>
+                        <p class="text-xs text-slate-500 mt-1">Format JPG, PNG, WebP • Dimampatkan secara automatik</p>
                     </div>
 
-                    <div id="photo-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 hidden">
-                        <!-- Dijana oleh JS -->
-                    </div>
+                    <div id="photo-list" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
 
-                <!-- Butang Tindakan Utama di Bawah Borang -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 pb-6 xl:pb-2">
+                <!-- BUTANG TINDAKAN BAWAH BORANG -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <button type="button" id="btn-save-sheet-bottom"
-                        class="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-school-900 font-bold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                        class="w-full py-3.5 px-5 rounded-2xl font-display font-bold text-sm bg-amber-500 hover:bg-amber-400 text-school-900 shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
                         <i class="fa-solid fa-cloud-arrow-up text-base"></i>
                         <span>Simpan ke Google Sheet</span>
                     </button>
 
                     <button type="button" id="btn-download-pdf-bottom"
-                        class="w-full py-3.5 px-5 rounded-xl bg-school-800 hover:bg-school-900 text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
-                        <i class="fa-solid fa-file-arrow-down text-base"></i>
-                        <span>Muat Turun PDF</span>
+                        class="w-full py-3.5 px-5 rounded-2xl font-display font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-900/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-file-pdf text-base"></i>
+                        <span>Muat Turun Laporan PDF</span>
                     </button>
                 </div>
             </section>
 
-            <!-- ========== PANEL KANAN: PRATONTON DOKUMEN A4 LANGSUNG (7 LAJUR) ========== -->
-            <section id="panel-preview" class="hidden xl:block xl:col-span-7 xl:sticky xl:top-22">
+            <!-- ========== PANEL KANAN: PRATONTON LANGSUNG A4 (7 LAJUR) ========== -->
+            <section id="panel-preview" class="hidden xl:block xl:col-span-7 space-y-3">
                 <!-- Bar Kawalan Pratonton -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span class="text-xs sm:text-sm font-bold text-slate-700">Pratonton Langsung Format A4</span>
-                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-medium">210mm × 297mm</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">Pratonton Langsung Dokumen Rasmi (A4)</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" id="btn-print"
@@ -481,11 +472,11 @@
                             <i class="fa-solid fa-print"></i> Cetak
                         </button>
                         <button type="button" id="btn-save-sheet-preview"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-school-900 shadow-sm transition cursor-pointer">
-                            <i class="fa-solid fa-table"></i> Simpan Sheet
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-school-900 transition cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Sheet
                         </button>
                         <button type="button" id="btn-download-pdf-preview"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
                             <i class="fa-solid fa-download"></i> Muat Turun PDF
                         </button>
                     </div>
@@ -501,13 +492,7 @@
                                 <!-- KEPALA SURAT RASMI SEKOLAH -->
                                 <div class="flex items-center gap-4 pb-3.5 border-b-2 border-school-900">
                                     <div id="doc-logo-container" class="w-16 h-16 shrink-0 flex items-center justify-center">
-                                        <svg id="doc-default-crest" viewBox="0 0 100 110" class="w-16 h-16">
-                                            <path d="M50 5 L92 20 V55 C92 80 73 97 50 105 C27 97 8 80 8 55 V20 Z" fill="#1e3a8a" stroke="#f59e0b" stroke-width="4"/>
-                                            <path d="M50 14 L84 26 V54 C84 74 68 88 50 95 C32 88 16 74 16 54 V26 Z" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.4"/>
-                                            <circle cx="50" cy="44" r="16" fill="#f59e0b"/>
-                                            <path d="M40 44 L47 51 L61 37" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                                            <text x="50" y="78" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800">ILMU</text>
-                                        </svg>
+                                        <img id="doc-default-crest" src="https://i.postimg.cc/7Y6mN6hT/lencana-png.png" alt="Lencana Rasmi Sekolah" crossorigin="anonymous" class="w-16 h-16 object-contain">
                                         <img id="doc-custom-logo" src="" alt="Lencana Sekolah" class="hidden w-16 h-16 object-contain">
                                     </div>
 
@@ -654,6 +639,10 @@
                 <button type="button" id="btn-dash-export-csv"
                     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
                     <i class="fa-solid fa-file-csv"></i> Eksport CSV
+                </button>
+                <button type="button" id="btn-dash-export-pdf"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-file-pdf"></i> Muat Turun PDF
                 </button>
                 <button type="button" id="btn-dash-refresh"
                     class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-school-800 hover:bg-school-900 text-white shadow-sm transition cursor-pointer">
@@ -895,7 +884,12 @@
              * Contoh: "https://script.google.com/macros/s/AKfycbx.../exec"
              * ======================================================================
              */
-            const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeFSWjDvd-E55PanWJWiCybkhvo0YMR_WjN8E4tOieRYHE91nzs3HL-f4anjBFDw2l/exec";
+            const APPS_SCRIPT_URL = "MASUKKAN_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI";
+
+            /**
+             * URL Lencana Rasmi Sekolah (digunakan pada header sistem, laporan A4 & PDF Dashboard)
+             */
+            const OFFICIAL_LOGO_URL = "https://i.postimg.cc/7Y6mN6hT/lencana-png.png";
 
             /**
              * Konfigurasi 5 Elemen Teras Pembentukan Karakter
@@ -976,6 +970,9 @@
                 inputSchoolAddress: document.getElementById('input-school-address'),
                 inputSchoolLogo: document.getElementById('input-school-logo'),
                 btnRemoveLogo: document.getElementById('btn-remove-logo'),
+                btnRefreshRujukan: document.getElementById('btn-refresh-rujukan'),
+                iconRefreshRujukan: document.getElementById('icon-refresh-rujukan'),
+                rujukanStatusText: document.getElementById('rujukan-status-text'),
 
                 inputDate: document.getElementById('input-date'),
                 inputTime: document.getElementById('input-time'),
@@ -1055,6 +1052,7 @@
                 dashDemoBanner: document.getElementById('dash-demo-banner'),
                 btnDashDemo: document.getElementById('btn-dash-demo'),
                 btnDashExportCsv: document.getElementById('btn-dash-export-csv'),
+                btnDashExportPdf: document.getElementById('btn-dash-export-pdf'),
                 btnDashRefresh: document.getElementById('btn-dash-refresh'),
                 iconDashRefresh: document.getElementById('icon-dash-refresh'),
                 kpiTotalReports: document.getElementById('kpi-total-reports'),
@@ -1196,6 +1194,91 @@
             }
 
             /* ==================== INTEGRASI GOOGLE SHEET (APPS SCRIPT) ==================== */
+
+            /**
+             * Memuat turun senarai dropdown (Nama Guru, Nama Kelas, Matapelajaran)
+             * secara langsung daripada tab 'Rujukan' dalam Google Sheet.
+             */
+            async function fetchRujukanDropdowns(notify = false) {
+                if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('MASUKKAN_URL_WEB_APP')) {
+                    els.rujukanStatusText.textContent = 'Mod Lalai';
+                    if (notify) {
+                        showToast('Tetapkan APPS_SCRIPT_URL terlebih dahulu untuk memuatkan data tab Rujukan.', 'warning');
+                    }
+                    return;
+                }
+
+                els.iconRefreshRujukan.classList.add('animate-spin');
+                els.rujukanStatusText.textContent = 'Memuatkan...';
+                els.btnRefreshRujukan.disabled = true;
+
+                try {
+                    const separator = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+                    const response = await fetch(`${APPS_SCRIPT_URL}${separator}action=getRujukan`);
+                    const result = await response.json();
+
+                    if (result.status === 'success') {
+                        if (Array.isArray(result.kelas) && result.kelas.length > 0) {
+                            populateSelectDropdown(els.inputClass, result.kelas, '-- Pilih Kelas --', '+ Lain-lain (Taip Manual)');
+                        }
+                        if (Array.isArray(result.mataPelajaran) && result.mataPelajaran.length > 0) {
+                            populateSelectDropdown(els.inputSubject, result.mataPelajaran, '-- Pilih Mata Pelajaran --', '+ Lain-lain (Taip Manual)');
+                        }
+                        if (Array.isArray(result.guru) && result.guru.length > 0) {
+                            populateSelectDropdown(els.inputTeacher, result.guru, '-- Pilih Nama Guru --', '+ Lain-lain (Taip Nama Guru)');
+                        }
+
+                        els.rujukanStatusText.textContent = 'Tab Rujukan Aktif';
+                        if (notify) {
+                            showToast(
+                                `Senarai Rujukan berjaya disegerakkan (${result.guru.length} guru, ${result.kelas.length} kelas, ${result.mataPelajaran.length} subjek).`,
+                                'success'
+                            );
+                        }
+                    } else {
+                        throw new Error(result.message || 'Gagal membaca tab Rujukan.');
+                    }
+                } catch (err) {
+                    console.error('Ralat memuatkan tab Rujukan:', err);
+                    els.rujukanStatusText.textContent = 'Gagal Segerak';
+                    if (notify) {
+                        showToast('Gagal memuatkan tab Rujukan. Pastikan Code.gs telah di-deploy ke versi baharu.', 'error');
+                    }
+                } finally {
+                    els.iconRefreshRujukan.classList.remove('animate-spin');
+                    els.btnRefreshRujukan.disabled = false;
+                }
+            }
+
+            /**
+             * Mengisi elemen <select> dengan pilihan daripada tab Rujukan sambil mengekalkan pilihan '+ Lain-lain'
+             */
+            function populateSelectDropdown(selectEl, items, placeholderText, otherLabel) {
+                const currentValue = selectEl.value;
+                selectEl.innerHTML = '';
+
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = placeholderText;
+                selectEl.appendChild(defaultOpt);
+
+                items.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item;
+                    opt.textContent = item;
+                    selectEl.appendChild(opt);
+                });
+
+                const otherOpt = document.createElement('option');
+                otherOpt.value = 'LAIN_LAIN';
+                otherOpt.textContent = otherLabel;
+                selectEl.appendChild(otherOpt);
+
+                // Kekalkan pilihan sedia ada jika masih wujud dalam senarai baharu
+                if (currentValue && Array.from(selectEl.options).some(o => o.value === currentValue)) {
+                    selectEl.value = currentValue;
+                }
+            }
 
             async function saveToGoogleSheet() {
                 // Semak sama ada pengguna sudah menukar URL hardcoded
@@ -1579,14 +1662,25 @@
                 els.inputDate.value = today;
                 els.inputTime.value = '08:30';
 
-                els.inputClass.value = '5 Bestari';
-                els.inputClassCustom.classList.add('hidden');
+                // Pilih nilai contoh jika wujud dalam dropdown Rujukan, atau pilih item pertama yang sah
+                function pickDemoOption(selectEl, customEl, preferred) {
+                    const hasPreferred = Array.from(selectEl.options).some(o => o.value === preferred);
+                    if (hasPreferred) {
+                        selectEl.value = preferred;
+                        customEl.classList.add('hidden');
+                    } else if (selectEl.options.length > 2) {
+                        selectEl.selectedIndex = 1;
+                        customEl.classList.add('hidden');
+                    } else {
+                        selectEl.value = 'LAIN_LAIN';
+                        customEl.value = preferred;
+                        customEl.classList.remove('hidden');
+                    }
+                }
 
-                els.inputSubject.value = 'Bahasa Melayu';
-                els.inputSubjectCustom.classList.add('hidden');
-
-                els.inputTeacher.value = 'Cikgu Ahmad Faizal bin Abdullah';
-                els.inputTeacherCustom.classList.add('hidden');
+                pickDemoOption(els.inputClass, els.inputClassCustom, '5 Bestari');
+                pickDemoOption(els.inputSubject, els.inputSubjectCustom, 'Bahasa Melayu');
+                pickDemoOption(els.inputTeacher, els.inputTeacherCustom, 'Cikgu Ahmad Faizal bin Abdullah');
 
                 els.inputTitle.value = 'Projek Kumpulan: Sudut Bacaan & Kempen Budi Bahasa Kelas';
                 els.inputNotes.value =
@@ -1712,8 +1806,10 @@
                     els.docCustomLogo.classList.add('hidden');
                     els.docDefaultCrest.classList.remove('hidden');
                     els.btnRemoveLogo.classList.add('hidden');
-                    showToast('Kembali menggunakan lencana lalai.', 'info');
+                    showToast('Kembali menggunakan lencana rasmi sekolah.', 'info');
                 });
+
+                els.btnRefreshRujukan.addEventListener('click', () => fetchRujukanDropdowns(true));
 
                 function bindSelectWithCustom(selectEl, customEl) {
                     selectEl.addEventListener('change', () => {
@@ -1803,6 +1899,7 @@
                 els.btnDashRefresh.addEventListener('click', () => fetchDashboardData());
                 els.btnDashDemo.addEventListener('click', () => loadDashboardDemoData(true));
                 els.btnDashExportCsv.addEventListener('click', exportDashboardCSV);
+                els.btnDashExportPdf.addEventListener('click', exportDashboardPDF);
 
                 els.dashSearch.addEventListener('input', filterAndRenderTable);
                 els.dashFilterKelas.addEventListener('change', filterAndRenderTable);
@@ -2274,6 +2371,212 @@
                 showToast('Fail CSV berjaya dimuat turun!', 'success');
             }
 
+            /**
+             * Menjana & memuat turun keseluruhan laporan Dashboard (KPI, Carta & Jadual Laporan)
+             * dalam format PDF A4 Melintang (Landscape) dengan kawalan lebar ketat supaya tiada overflow.
+             */
+            async function exportDashboardPDF() {
+                if (!state.filteredRecords.length) {
+                    showToast('Tiada rekod laporan untuk dimuat turun ke PDF. Sila muat semula data atau pilih Data Contoh.', 'warning');
+                    return;
+                }
+
+                if (typeof html2pdf === 'undefined') {
+                    showToast('Pustaka PDF sedang dimuatkan. Sila cuba sebentar lagi.', 'error');
+                    return;
+                }
+
+                showLoading('Menjana PDF Dashboard...', 'Menyusun KPI, carta analitik dan jadual laporan penuh tanpa overflow.');
+
+                let pdfHost = null;
+                try {
+                    const schoolName = els.inputSchoolName.value.trim() || 'SEKOLAH';
+                    const schoolCode = els.inputSchoolCode.value.trim() || '-';
+                    const schoolAddress = els.inputSchoolAddress.value.trim() || '-';
+                    const activeLogo = state.customLogoUrl || OFFICIAL_LOGO_URL;
+
+                    // Tangkap imej beresolusi tinggi daripada kedua-dua carta Chart.js
+                    const elemenCanvas = document.getElementById('chart-elemen');
+                    const kelasCanvas = document.getElementById('chart-kelas');
+                    const elemenChartImg = elemenCanvas ? elemenCanvas.toDataURL('image/png', 1.0) : '';
+                    const kelasChartImg = kelasCanvas ? kelasCanvas.toDataURL('image/png', 1.0) : '';
+
+                    // Maklumat penapis aktif
+                    const filterInfo = [];
+                    if (els.dashFilterKelas.value) filterInfo.push(`Kelas: ${els.dashFilterKelas.value}`);
+                    if (els.dashFilterElemen.value) filterInfo.push(`Elemen: ${els.dashFilterElemen.value}`);
+                    if (els.dashSearch.value.trim()) filterInfo.push(`Carian: "${els.dashSearch.value.trim()}"`);
+                    const filterSummary = filterInfo.length ? filterInfo.join(' | ') : 'Semua Rekod (Tiada Penapis)';
+
+                    const generatedAt = new Date().toLocaleString('ms-MY', {
+                        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                    });
+
+                    // Bina baris jadual dengan pembalutan teks ketat (tiada overflow)
+                    const rowsHtml = state.filteredRecords.map((rec, idx) => `
+                        <tr style="page-break-inside: avoid; break-inside: avoid; background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                            <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: 600; color: #64748b; vertical-align: top;">${idx + 1}</td>
+                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">
+                                <div style="font-weight: 700; color: #1e3a8a; font-size: 8.5px;">${escapeHtml(rec.idRujukan)}</div>
+                                <div style="color: #475569; font-size: 8px; margin-top: 2px;">${escapeHtml(rec.tarikh)}</div>
+                            </td>
+                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">
+                                <div style="font-weight: 700; color: #0f172a;">${escapeHtml(rec.kelas)}</div>
+                                <div style="color: #475569; font-size: 8px; margin-top: 2px;">${escapeHtml(rec.mataPelajaran)}</div>
+                            </td>
+                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; font-weight: 600; color: #0f172a; word-wrap: break-word; overflow-wrap: break-word;">
+                                ${escapeHtml(rec.guru)}
+                            </td>
+                            <td style="padding: 5px 5px; border: 1px solid #cbd5e1; vertical-align: top; color: #1e40af; font-weight: 600; word-wrap: break-word; overflow-wrap: break-word;">
+                                ${escapeHtml(rec.elemenTeras)}
+                            </td>
+                            <td style="padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">
+                                <div style="font-weight: 700; color: #0f172a; margin-bottom: 2px;">${escapeHtml(rec.tajuk && rec.tajuk !== '-' ? rec.tajuk : 'Aktiviti Karakter')}</div>
+                                <div style="color: #334155; font-size: 8px; line-height: 1.35;">${escapeHtml(rec.catatan)}</div>
+                            </td>
+                            <td style="padding: 5px 4px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700; color: #047857; vertical-align: top;">
+                                ${rec.bilGambar}
+                            </td>
+                        </tr>
+                    `).join('');
+
+                    // Bekas A4 Melintang (297mm - 20mm margin kiri/kanan = 277mm lebar tepat)
+                    pdfHost = document.createElement('div');
+                    pdfHost.style.position = 'fixed';
+                    pdfHost.style.left = '-9999px';
+                    pdfHost.style.top = '0';
+                    pdfHost.style.width = '277mm';
+                    pdfHost.style.background = '#ffffff';
+                    pdfHost.style.fontFamily = 'Inter, sans-serif';
+                    pdfHost.style.color = '#0f172a';
+                    pdfHost.style.boxSizing = 'border-box';
+
+                    pdfHost.innerHTML = `
+                        <div style="width: 277mm; box-sizing: border-box; overflow: hidden; background: #ffffff;">
+                            <!-- Kepala Laporan Dashboard -->
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 10px; border-bottom: 2.5px solid #172554; margin-bottom: 12px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <img src="${activeLogo}" alt="Lencana" crossorigin="anonymous" style="width: 52px; height: 52px; object-fit: contain; flex-shrink: 0;">
+                                    <div>
+                                        <div style="font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: #1e40af; text-transform: uppercase;">Kementerian Pendidikan Malaysia</div>
+                                        <div style="font-size: 16px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-top: 1px;">${escapeHtml(schoolName)}</div>
+                                        <div style="font-size: 9.5px; color: #475569;">${escapeHtml(schoolAddress)} &bull; Kod Sekolah: <strong>${escapeHtml(schoolCode)}</strong></div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right; flex-shrink: 0;">
+                                    <div style="display: inline-block; background: #172554; color: #ffffff; font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 6px; letter-spacing: 0.04em;">
+                                        LAPORAN DASHBOARD e-KARAKTER
+                                    </div>
+                                    <div style="font-size: 8.5px; color: #64748b; margin-top: 5px;">Dijana pada: <strong>${escapeHtml(generatedAt)}</strong></div>
+                                    <div style="font-size: 8px; color: #64748b; margin-top: 2px;">Penapis: ${escapeHtml(filterSummary)}</div>
+                                </div>
+                            </div>
+
+                            <!-- 4 Kad KPI Ringkasan -->
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">
+                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #1e40af; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
+                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Jumlah Laporan</div>
+                                    <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px;">${escapeHtml(els.kpiTotalReports.textContent)}</div>
+                                    <div style="font-size: 8px; color: #059669; font-weight: 600;">Direkodkan dalam sistem</div>
+                                </div>
+                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #059669; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
+                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Guru Terlibat</div>
+                                    <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px;">${escapeHtml(els.kpiTotalTeachers.textContent)}</div>
+                                    <div style="font-size: 8px; color: #475569;">Guru pelaksana unik</div>
+                                </div>
+                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #d97706; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
+                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Kelas Terlibat</div>
+                                    <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px;">${escapeHtml(els.kpiTotalClasses.textContent)}</div>
+                                    <div style="font-size: 8px; color: #475569;">Kelas telah melaksanakan</div>
+                                </div>
+                                <div style="border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
+                                    <div style="font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase;">Elemen Dominan</div>
+                                    <div style="font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 5px; word-wrap: break-word;">${escapeHtml(els.kpiTopElement.textContent)}</div>
+                                    <div style="font-size: 8px; color: #7c3aed; font-weight: 600; margin-top: 2px;">${escapeHtml(els.kpiTopElementSub.textContent)}</div>
+                                </div>
+                            </div>
+
+                            <!-- 2 Carta Analitik -->
+                            <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid;">
+                                <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff;">
+                                    <div style="font-size: 10px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">Taburan Elemen Teras Karakter</div>
+                                    <div style="text-align: center;">
+                                        ${elemenChartImg ? `<img src="${elemenChartImg}" style="width: 100%; max-height: 54mm; object-fit: contain;">` : ''}
+                                    </div>
+                                </div>
+                                <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff;">
+                                    <div style="font-size: 10px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">Pecahan Laporan Mengikut Kelas</div>
+                                    <div style="text-align: center;">
+                                        ${kelasChartImg ? `<img src="${kelasChartImg}" style="width: 100%; max-height: 54mm; object-fit: contain;">` : ''}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Jadual Rekod Laporan Penuh -->
+                            <div style="margin-bottom: 6px; font-size: 10.5px; font-weight: 800; color: #172554; text-transform: uppercase;">
+                                Senarai Rekod Laporan (${state.filteredRecords.length} Rekod)
+                            </div>
+                            <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8.5px; line-height: 1.3;">
+                                <thead style="display: table-header-group;">
+                                    <tr style="background-color: #172554; color: #ffffff;">
+                                        <th style="width: 4%; padding: 6px 4px; border: 1px solid #172554; text-align: center;">#</th>
+                                        <th style="width: 14%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">ID &amp; Tarikh</th>
+                                        <th style="width: 14%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">Kelas &amp; Subjek</th>
+                                        <th style="width: 16%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">Guru Pelaksana</th>
+                                        <th style="width: 16%; padding: 6px 5px; border: 1px solid #172554; text-align: left;">Elemen Teras</th>
+                                        <th style="width: 30%; padding: 6px 6px; border: 1px solid #172554; text-align: left;">Tajuk &amp; Catatan Pelaksanaan</th>
+                                        <th style="width: 6%; padding: 6px 4px; border: 1px solid #172554; text-align: center;">Foto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml}
+                                </tbody>
+                            </table>
+
+                            <!-- Pengaki Dokumen -->
+                            <div style="margin-top: 12px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 8px; color: #64748b;">
+                                <span>Dijana secara automatik melalui Sistem e-Karakter Sekolah</span>
+                                <span>${escapeHtml(schoolName)} (${escapeHtml(schoolCode)})</span>
+                            </div>
+                        </div>
+                    `;
+
+                    document.body.appendChild(pdfHost);
+
+                    const filename = `Laporan_Dashboard_eKarakter_${new Date().toISOString().split('T')[0]}.pdf`;
+                    const opt = {
+                        margin: [10, 10, 10, 10],
+                        filename: filename,
+                        image: { type: 'jpeg', quality: 0.95 },
+                        html2canvas: {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: false,
+                            logging: false,
+                            scrollX: 0,
+                            scrollY: 0
+                        },
+                        jsPDF: {
+                            unit: 'mm',
+                            format: 'a4',
+                            orientation: 'landscape'
+                        },
+                        pagebreak: { mode: ['css', 'legacy'] }
+                    };
+
+                    await html2pdf().set(opt).from(pdfHost).save();
+                    showToast(`PDF Dashboard "${filename}" berjaya dimuat turun!`, 'success');
+                } catch (err) {
+                    console.error('Ralat menjana PDF Dashboard:', err);
+                    showToast('Gagal menjana PDF Dashboard. Sila cuba lagi.', 'error');
+                } finally {
+                    if (pdfHost && pdfHost.parentNode) {
+                        pdfHost.parentNode.removeChild(pdfHost);
+                    }
+                    hideLoading();
+                }
+            }
+
             function escapeHtml(str) {
                 return String(str || '')
                     .replace(/&/g, '&amp;')
@@ -2292,6 +2595,9 @@
                 renderElemenSelector();
                 initEvents();
                 updatePreview();
+
+                // Muat turun senarai dropdown daripada tab 'Rujukan' Google Sheet secara automatik
+                fetchRujukanDropdowns(false);
             }
 
             window.addEventListener('DOMContentLoaded', init);
